@@ -78,3 +78,11 @@ The calendar and follow-up prototype passed local browser acceptance and awaits 
 ## Phase 01F-B4 closure and Phase 01F-C handoff
 
 The two accepted independent QA findings are closed and the localhost baseline is verified. Phase 01F-C is Finance and Reporting. Use the verified source handoff to review payment reconciliation, supplier cost separation and reporting gaps before authorization. Separate-device LAN remains deferred.
+
+## Phase 01F-C checkpoint
+
+The Finance and Reporting prototype passed localhost acceptance and awaits owner approval for independent Antigravity QA. Full reconciliation, approval controls, durable audit and authenticated persistence remain future scope. Separate-device LAN is deferred. Phase 01F-D requires separate authorization.
+
+## Phase 01F-C closure
+
+Phase 01F-C is closed locally. Phase 01F-D is the proposed document, communication and administration increment. LAN is deferred.

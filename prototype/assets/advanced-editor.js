@@ -752,7 +752,7 @@ const MDHAdvanced = (() => {
     const priceSection = form.elements.total.closest("details");
     const box = document.createElement("div");
     box.className = "advanced-block";
-    box.innerHTML = `<label class="check-option"><input type="checkbox" id="use-charge-lines" ${state.useCharges ? "checked" : ""}> Calculate total from charge lines</label><p class="muted">Legacy manual totals remain available. Charge lines are the only billed amounts when enabled. Included services and private costs are not billed. Tax and payment ledger remain unconfigured.</p><div id="advanced-pricing" ${state.useCharges ? "" : "hidden"}><div id="advanced-charge-container"></div><div class="fields"><label>Discount (₹)<input id="advanced-discount" type="number" min="0" step="0.01" value="${esc(state.discount)}"></label><label>Discount reason<input id="advanced-discount-reason" value="${esc(state.discountReason)}"></label></div><p id="advanced-gross" role="status"></p></div>`;
+    box.innerHTML = `<label class="check-option"><input type="checkbox" id="use-charge-lines" ${state.useCharges ? "checked" : ""}> Calculate total from charge lines</label><p class="muted">Legacy manual totals remain available. Charge lines are the only billed amounts when enabled. Included services and private costs are not billed. Tax remains unconfigured. Use Payments & Accounts for dated synthetic receipts.</p><div id="advanced-pricing" ${state.useCharges ? "" : "hidden"}><div id="advanced-charge-container"></div><div class="fields"><label>Discount (₹)<input id="advanced-discount" type="number" min="0" step="0.01" value="${esc(state.discount)}"></label><label>Discount reason<input id="advanced-discount-reason" value="${esc(state.discountReason)}"></label></div><p id="advanced-gross" role="status"></p></div>`;
     priceSection.append(box);
     box
       .querySelector("#advanced-charge-container")
@@ -1688,3 +1688,4 @@ const MDHAdvanced = (() => {
     usesChargeLines: () => !!state?.useCharges,
   };
 })();
+if (typeof module !== "undefined" && module.exports) module.exports = MDHAdvanced;

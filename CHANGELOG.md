@@ -84,3 +84,12 @@
 
 - Added a combined staff or consultant filter to Follow-ups and improved narrow Month and Week touch targets with a same-period Agenda access path.
 - Verified browser, finance and privacy regressions. Prepared the local Git baseline and Finance and Reporting source handoff.
+
+## 26 November 2026 — Phase 01F-C
+
+- Integrated synthetic receipt, expense and supplier settlement entry with legacy opening preservation and a shared integer-paise balance projection.
+- Added booking-date and transaction-date finance reports, filtered export, and responsive internal finance views. Verified privacy, failed-write retry, stale-write protection, reset isolation and prior operational workflows.
+
+## Phase 01F-C closure
+
+Accepted independent finance QA, verified archived sources and prepared the local checkpoint and Phase 01F-D source handoff.

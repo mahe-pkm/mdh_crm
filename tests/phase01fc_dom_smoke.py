@@ -1,0 +1,18 @@
+"""Inline DOM test with mocked storage, not served-site acceptance."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+import re,os
+root=Path(__file__).resolve().parents[1]/'prototype'; html=(root/'index.html').read_text();scripts=re.findall(r'<script src="([^"]+)"></script>',html);styles=re.findall(r'<link[^>]*href="([^"]+\.css)"[^>]*>',html);html=re.sub(r'<script src="[^"]+"></script>','',html);html=re.sub(r'<link[^>]+stylesheet[^>]+>','',html)
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('MDH_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox']);pg=b.new_page(viewport={'width':1440,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.set_content(html);pg.evaluate('''()=>{const m=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})}''')
+ for f in styles:pg.add_style_tag(content=(root/f).read_text())
+ for f in scripts:pg.add_script_tag(content=(root/f).read_text())
+ expect(pg.get_by_role('heading',name='Operations overview')).to_be_visible(); print('Dashboard initialized',flush=True)
+ pg.locator('#nav').get_by_role('button',name='Payments & Accounts',exact=True).click();pg.locator('[name=fin-booking]').select_option(index=1);f=pg.locator('#fin-form');f.locator('[name=amount]').fill('500.03');f.locator('[name=date]').fill('2026-11-25');f.locator('[name=method]').select_option('UPI');f.locator('[name=reference]').fill('DEMO-R1');f.locator('[name=notes]').fill('PRIVATE RECEIPT');f.locator('[name=confirmed]').check();f.locator('[name=openingAck]').check();f.get_by_role('button',name='Save demo entry').click();expect(pg.locator('#fin-workspace')).to_contain_text('DEMO-R1');print('New receipt recorded',flush=True)
+ pg.locator('[data-fin-kind=expense]').click();f.locator('[name=amount]').fill('2000.04');f.locator('[name=date]').fill('2026-11-25');f.locator('[name=supplier]').fill('Demo vendor');f.locator('[name=payable]').check();f.get_by_role('button',name='Save demo entry').click();expect(pg.locator('#fin-workspace')).to_contain_text('Demo vendor');print('Explicit supplier obligation recorded',flush=True)
+ pg.locator('[data-fin-kind=settlement]').click();f.locator('[name=amount]').fill('1000.02');f.locator('[name=date]').fill('2026-11-26');f.locator('[name=expenseId]').select_option(index=1);f.get_by_role('button',name='Save demo entry').click();expect(pg.locator('#fin-workspace')).to_contain_text('settlement');print('Linked settlement recorded',flush=True)
+ r=pg.evaluate("JSON.parse(localStorage.getItem('mdh-demo-v1')).find(r=>r.finance)");assert r['finance']['receipts'][0]['paise']==50003;assert r['finance']['openingPaise']+50003==round(r['paid']*100);assert r['finance']['expenses'][0]['paise']==200004;assert r['finance']['settlements'][0]['paise']==100002
+ pg.locator('#nav').get_by_role('button',name='Reports',exact=True).click();pg.locator('#fin-filters [name=basis]').select_option('transaction');pg.locator('#fin-filters [name=from]').fill('2026-11-25');pg.locator('#fin-filters [name=to]').fill('2026-11-25');pg.get_by_role('button',name='Apply report filters').click();expect(pg.locator('#fin-report-results')).to_contain_text('2 matching records');expect(pg.locator('#fin-report-results')).not_to_contain_text('PRIVATE RECEIPT'); print('Transaction period and privacy',flush=True)
+ for width in (360,390,768,1024,1366,1440):
+  pg.set_viewport_size({'width':width,'height':900});assert pg.evaluate('document.documentElement.scrollWidth-innerWidth')<=1,width
+ print('Inline CSS report overflow six widths',flush=True);assert not errs,errs;b.close()

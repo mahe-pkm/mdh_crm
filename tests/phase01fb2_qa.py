@@ -166,7 +166,7 @@ def failed_master_write(page):
     before = page.evaluate("(key)=>localStorage.getItem(key)", KEY)
     qa.nav(page,"Settings")
     expect(qa.button(page,"Reset sample data")).to_have_accessible_description(
-        "Reset restores the sample bookings and removes changes to those bookings. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept."
+        "Reset restores the sample bookings and removes changes to those bookings, including synthetic financial entries. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept."
     )
     page.once("dialog", lambda dialog:dialog.accept())
     qa.button(page,"Reset sample data").click()

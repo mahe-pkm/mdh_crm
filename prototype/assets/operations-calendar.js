@@ -707,6 +707,7 @@ const MDHOps = (() => {
     clock,
     range,
     taskState,
+    service,
     project,
     overlapsDay,
     filterEvents,

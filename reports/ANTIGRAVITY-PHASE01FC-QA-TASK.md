@@ -1,0 +1,13 @@
+# Independent Phase 01F-C finance QA
+
+Use Gemini Pro-class with High reasoning after owner approval. Test the uncommitted Phase 01F-C workspace based on `1a862fc60a23fc2b0ab07f9b3a45995521a01be1` at [localhost](http://127.0.0.1:8180/prototype/). Agent Relay ownership is NONE. Use an isolated browser context and synthetic data. Keep localhost running and LAN deferred.
+
+Read `reports/PHASE-01FC-IMPLEMENTATION-REPORT.md` and the original requirements indexed by `SPECIFICATION-INDEX.md`. Review exact executed results in `reports/evidence/phase-01fc/browser-results.json`. Screenshots and per-case evidence are under `reports/evidence/phase-01fc/`.
+
+1. Verify untouched legacy paid, explicit undated acknowledgment, multiple dated receipts, stable IDs, reload, amount limits, matching reference rejection, and read-only paid. Compare integer paise across booking, CRM, dashboard, calendar, payment follow-ups and branded preview through due, settled and credit scenarios.
+2. Inject a storage failure before a write, then simulate an interruption after the write and retry the same token. Change the selected booking in another tab while an entry is open. Verify no duplicate receipt, no lost input, and no overwrite of the newer booking.
+3. Compare hotel and transport snapshot values before and after recording linked and unlinked expenses. Recheck a category-hidden legacy allocation, missing cost, cancelled allocation and historical version. Exercise explicit liabilities, partial settlement, duplicate reference and over-settlement. Compare selling price, charge lines and paid before and after.
+4. Verify booking date and transaction date filters, unknown dates, a reversed date range, consultant/type/status combinations, due and credit, numeric signed CSV, formula escaping and undated opening exclusion. Compare displayed and downloaded records. Ensure notes and contact details remain private.
+5. Check Accounts and Reports at 360, 390, 768, 1024, 1366 and 1440 px with keyboard navigation, focus ring, text clipping, touch target size and horizontal table scroll. Check console and request health. Reset synthetic financial entries and verify catalogues survive. Recheck all six categories and existing operational modules.
+
+Record PASS, FAIL, BLOCKED or NOT RUN with browser, viewport, reproduction, evidence and priority. Capture suggested changes separately. Unresolved posting, GST, refund, accounting and approval requirements belong in owner decisions. No real financial activity, linked database work, deployment, Git commit/push or Phase 01F-D implementation is authorized by this handoff.

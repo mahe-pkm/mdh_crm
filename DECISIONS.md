@@ -91,3 +91,13 @@ Use selective migration from [MDH_Itinerary](https://github.com/mahe-pkm/MDH_Iti
 - Follow-ups uses existing task assignees and booking consultant references. A consultant can find tasks on their bookings. Unassigned requires both references to be absent. Pending confirmation uses booking consultant. These filters do not grant permissions or define routing.
 - Preserve seven calendar columns and offer a current-period Agenda shortcut on very narrow layouts. The compact grid was verified at 360 and 390 px with 44px minimum day targets. Narrower layouts may use smaller cells with an agenda alternative.
 - Finance handoff separates recorded paid from a future transaction ledger, estimates from actual costs and actual expenses from settlement. The owner must approve financial posting, reconciliation, permissions, tax and reporting policies.
+
+## Phase 01F-C local finance
+
+- Keep dated receipt, expense and settlement records in the synthetic booking store. Explicitly acknowledge legacy paid as an undated, unreconciled opening amount on first entry. The compatibility paid field is read-only after cutover and is derived from opening plus dated receipts. Transaction-period reporting excludes the opening amount.
+- Require an explicit obligation before tracking settlement. Capture the estimate value separately when linking an expense. Preserve historical estimate snapshots and screen for over-settlement. Estimate, expense and settlement amounts stay separate from customer charges.
+- Use booking-date current snapshots and transaction-date movements as different report bases. Show incomplete cost coverage and preserve signed paise. Keep refund, reversal, tax, approval, actual reconciliation and recognition policies open for owner decisions.
+
+## Phase 01F-C closure
+
+Keep document issue, communication delivery and permissions tied to an authenticated backend. Voucher and statement extensions and commercial terms await owner approval.

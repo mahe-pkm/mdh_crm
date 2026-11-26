@@ -294,7 +294,7 @@ function readRecords() {
         typeof record.id === "string" &&
         types.includes(record.type) &&
         ["total", "paid", "adults", "kids"].every((key) =>
-          Number.isFinite(Number(record[key] ?? 0)),
+          (key === "paid" && record.finance != null) || Number.isFinite(Number(record[key] ?? 0)),
         ),
     ) ||
     new Set(saved.map((record) => record.id)).size !== saved.length
@@ -317,7 +317,7 @@ function readRecords() {
         };
       }
       return record;
-    }),
+    }).map(MDHFinance.normalize),
   );
 }
 function loadRecords() {
@@ -336,7 +336,9 @@ function loadRecords() {
 async function persist(update, reset = false) {
   if (storageProblem && !reset) return false;
   const write = () => {
-    const next = withReferences(update(reset ? [] : readRecords()));
+    const next = withReferences(
+      update(reset ? [] : readRecords()).map(MDHFinance.normalize),
+    );
     localStorage.setItem(storageKey, JSON.stringify(next));
     records = next;
   };
@@ -383,7 +385,7 @@ function focusHeading() {
 }
 function canLeave() {
   return (
-    !$("booking")?.dataset.saving &&
+    !$("booking")?.dataset.saving && !MDHFinance.isBusy() &&
     (!dirty || confirm("Discard unsaved changes?"))
   );
 }
@@ -392,7 +394,7 @@ function go(page) {
   MDHCRM.resetNavigation();
   dirty = false;
   current = page;
-  if (["Calendar", "Follow-ups", "Dashboard"].includes(page))
+  if (["Calendar", "Follow-ups", "Dashboard", "Payments & Accounts", "Reports"].includes(page))
     records = loadRecords();
   MDHTransport.resetView();
   $("crumb").textContent = page;
@@ -634,7 +636,7 @@ function render() {
         ],
         ["Upcoming departures", upcomingDepartures().length],
         ["Booking value", money(total)],
-        ["Net collections", money(paid)],
+        ["Recorded net paid", money(paid)],
         ["Outstanding", money(outstanding)],
       ]
         .map(
@@ -670,7 +672,7 @@ function render() {
             selected.staff,
           )}</div><h2>Booking follow-up register</h2>`
         : "") +
-      `${current === "Bookings" ? MDHCRM.extraFilters() : ""}<section class="panel" id="results">${accountSummary(initialRows)}${current === "Bookings" ? MDHCRM.registerResults(initialRows) : table(initialRows)}</section>`;
+      `${current === "Bookings" ? MDHCRM.extraFilters() : ""}<section class="panel" id="results">${accountSummary(initialRows)}${current === "Bookings" ? MDHCRM.registerResults(initialRows) : table(initialRows)}</section>` + (current === "Payments & Accounts" ? MDHFinance.account(records) : "");
   } else if (current === "Customers") {
     h = renderCustomers();
   } else if (current === "Calendar") {
@@ -693,12 +695,12 @@ function render() {
       MDHHotels.render();
   } else if (current === "Reports") {
     h =
-      title("Reports", "Calculated from local demo records") +
-      `<div class="tiles"><div class="tile">Booking value<strong>${money(total)}</strong></div><div class="tile">Collections<strong>${money(paid)}</strong></div><div class="tile">Outstanding<strong>${money(outstanding)}</strong></div></div><button class="btnx" onclick="exportCSV()">Export booking report</button>`;
+      title("Reports", "All-booking overview (unfiltered) and separate filtered finance reports") +
+      `<div class="tiles"><div class="tile">Booking value<strong>${money(total)}</strong></div><div class="tile">Recorded net paid<strong>${money(paid)}</strong></div><div class="tile">Outstanding<strong>${money(outstanding)}</strong></div></div><button class="btnx" onclick="exportCSV()">Export booking report</button>` + MDHFinance.reportPanel(records);
   } else if (current === "Settings") {
     h =
       title("Settings", "Prototype configuration") +
-      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
+      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings, including synthetic financial entries. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
   } else {
     h =
       title(current, "Module layout preview") +
@@ -707,6 +709,7 @@ function render() {
   $("view").innerHTML =
     '<div class="notice">Prototype · Synthetic data only · No live messages, payments or server connection</div>' +
     h;
+  MDHFinance.onRender();
 }
 function subset() {
   return records.filter((record) =>
@@ -856,6 +859,11 @@ function edit(id) {
       r.status === "Draft" ? "Draft booking" : "Local demo booking",
     ) +
     `<form id="booking" class="panel" novalidate><p id="form-feedback" class="form-feedback" role="alert" tabindex="-1" hidden></p>${section("01 · Customer information", f("name", "Customer name", "text", "required") + f("phone", "Mobile", "tel", "required") + f("whatsapp", "WhatsApp", "tel") + f("email", "Email", "email") + f("country", "Country") + select("source", "Booking source", ["", "WhatsApp", "Website", "Phone", "Instagram", "TripAdvisor", "Walk-in", "Referral", "Other"], r.source) + f("consultant", "Consultant"))}${section("02 · Booking type and passengers", select("type", "Booking type", types, r.type) + f("adults", "Adults", "number", 'min="1" required') + f("kids", "Kids", "number", 'min="0" required') + f("ages", "Child ages (comma separated)"))}${serviceOptions()}${section("03 · Travel details", f("start", "Pickup / travel date", "date") + f("end", "Drop / end date", "date") + f("pickup", "Pickup location") + f("drop", "Drop location") + f("route", "Route notes"), "travel")}${section("04 · Cab and transport", select("vehicle", "Vehicle category", ["Unallocated", "Sedan", "Ertiga", "Innova", "Innova Crysta", "Tempo Traveller"], r.vehicle) + f("driver", "Driver") + f("km", "KM allowance", "number", 'min="0"') + f("cabCharge", "Cab charge (₹)", "number", 'min="0" max="9999999999.99" step="0.01"'), "cab")}${section("05 · Hotel and accommodation", f("hotel", "Hotel / property") + f("checkin", "Check-in", "date") + f("checkout", "Check-out", "date") + f("rooms", "Rooms", "number", 'min="1"') + f("meal", "Meal plan"), "hotel")}${section("06 · Activities", f("activity", "Activity / experience") + f("activitydate", "Event date and time", "datetime-local"), "activity")}${section("07 · Itinerary", `<label>Day-wise plan<textarea name="itinerary" rows="4">${esc(r.itinerary)}</textarea></label><label class="check-option"><input type="checkbox" name="itineraryPending" ${r.itineraryPending ? "checked" : ""}> Itinerary pending</label>`, "itinerary")}${section("08 · Pricing and payments", select("mode", "Pricing mode", ["Package", "Itemized"], r.mode) + f("total", "Customer booking amount (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + f("paid", "Demo net paid (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + '<div>Balance / credit<h2 id="balance"></h2></div>')}${section("09 · Status and follow-up", select("status", "Status", r.status === "Draft" ? ["Draft", ...statuses] : statuses, r.status) + f("follow", "Next follow-up", "date") + select("followState", "Follow-up state", ["Pending", "Completed", "Snoozed", "Cancelled"], r.followState || "Pending") + f("followSnooze", "Follow-up snooze until", "date") + f("paymentDue", "Explicit payment due date", "date") + f("reason", "Cancellation / lost reason") + f("cancellationDate", "Cancellation date", "date"))}${section("10 · Reminders and communication", f("reminder", "Reminder date", "date") + select("reminderState", "Reminder state", ["Pending", "Completed", "Snoozed", "Cancelled"], r.reminderState || "Pending") + f("reminderSnooze", "Reminder snooze until", "date") + "<p>Live WhatsApp and email are disabled in this prototype.</p>")}${section("11 · Notes", `<label>Customer requests<textarea name="notes">${esc(r.notes)}</textarea></label><label>Internal notes<textarea name="internal">${esc(r.internal)}</textarea></label>`)}<div class="toolbar"><button class="btnx" type="submit">Save booking</button><button class="btnx secondary" type="button" id="save-draft">Save draft</button><button class="btnx secondary" type="button" onclick="MDHCRM.finishEdit()">Cancel</button></div></form>`;
+  if (r.finance) {
+    const paidInput = $("booking").elements.paid;
+    paidInput.readOnly = true;
+    paidInput.closest("label").append(" · Ledger-managed; use Payments & Accounts.");
+  }
   MDHAdvanced.mount($("booking"), r);
   bindEditor(r, id);
   MDHAdvanced.refresh();
@@ -1243,6 +1251,11 @@ async function save(form, id, draft) {
       error.name = "RecordConflict";
       throw error;
     }
+    if (current.finance && record.paid !== MDHFinance.project(current) / 100) {
+      const error = new Error("Recorded paid is ledger-managed. Use Payments & Accounts.");
+      error.name = "RecordConflict";
+      throw error;
+    }
     return latest.map((row) =>
       row.id === id ? { ...row, ...record, reference: row.reference } : row,
     );
@@ -1269,4 +1282,5 @@ MDHHotels.bind();
 MDHTransport.bind();
 MDHPackages.bind();
 MDHOps.bind();
+MDHFinance.bind();
 render();
