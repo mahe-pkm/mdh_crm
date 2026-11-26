@@ -40,3 +40,7 @@ Advanced editor integration and local acceptance are complete. Review the focuse
 ## Phase 01E closure checkpoint
 
 Phase 01E is closed at the local checkpoint. The Phase 01F source handoff proposes register/detail/customer history first, then catalogues and calendar/follow-up views, then synthetic finance/reporting and communications/document previews. Proceed only after owner approval.
+
+## Phase 01F-A checkpoint
+
+Register, detail and customer CRM are closed on the local Git baseline after independent QA corrections. Phase 01F-B1 is Hotel Master and B2B Rate Management. Review the GPT source handoff and authorize any candidate separately. Later catalogues and operational previews remain separate.

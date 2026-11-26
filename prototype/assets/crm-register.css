@@ -1,0 +1,137 @@
+/* Phase 01F-A: existing MDH tokens, native controls and scroll conventions. */
+.crm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.crm-filters {
+  margin-bottom: 14px;
+}
+.crm-filters summary {
+  font-weight: 650;
+}
+.crm-filter-grid {
+  margin: 12px 0;
+}
+.crm-filter-grid label {
+  min-width: 0;
+}
+.crm-filter-grid input,
+.crm-filter-grid select {
+  width: 100%;
+}
+.crm-filter-grid .select-control {
+  display: block;
+}
+#reg-filter-error {
+  color: var(--mdh-error);
+  font-weight: 650;
+}
+.crm-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--mdh-muted);
+}
+.crm-pagination > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.crm-pagination label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.crm-pagination select {
+  width: auto;
+  min-width: 72px;
+}
+.crm-pagination button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.crm-detail-panel {
+  margin-top: 16px;
+  min-width: 0;
+}
+.crm-detail-panel h3 {
+  font-size: 15px;
+  margin-top: 14px;
+}
+.crm-detail-panel li,
+.crm-detail-panel p,
+.crm-facts dd {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.crm-facts {
+  margin: 0;
+}
+.crm-facts > div {
+  background: var(--mdh-surface);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.crm-facts dt {
+  color: var(--mdh-muted);
+  font-size: 12px;
+}
+.crm-facts dd {
+  margin: 4px 0 0;
+  font-weight: 650;
+}
+.crm-history li > div:last-child {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.crm-row-actions {
+  display: grid;
+  gap: 4px;
+  justify-items: stretch;
+}
+.crm-row-actions button {
+  white-space: nowrap;
+}
+.crm-consultant {
+  overflow-wrap: anywhere;
+  color: var(--mdh-muted);
+}
+#crm-customer-search {
+  max-width: 420px;
+  width: 100%;
+}
+.customer-card .customer-bookings {
+  margin-top: 10px;
+}
+@media (max-width: 800px) {
+  .crm-pagination > div {
+    width: 100%;
+  }
+  .crm-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  }
+  .crm-facts {
+    gap: 8px;
+  }
+}
+
+.crm-profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.crm-itinerary > li + li {
+  margin-top: 10px;
+}
+.crm-itinerary p {
+  margin: 4px 0;
+}

@@ -53,3 +53,11 @@ The focused suite uses Edge and Chrome. It runs entirely with synthetic data in 
 ## Phase 01E checks
 
 With the preview and existing Playwright environment running, use node tests/phase01e_math.test.cjs, python tests/phase01e_candidate.py, python tests/phase01e_qa.py, and the existing browser and targeted regression scripts. Set MDH_QA_EVIDENCE to reports/evidence/phase-01e to keep evidence for this phase separate. See reports/PHASE-01E-IMPLEMENTATION-REPORT.md.
+
+## Phase 01F-A checks
+
+With the preview and existing Playwright environment running, use node tests/phase01fa_logic.test.cjs and python tests/phase01fa_qa.py. Set MDH_QA_EVIDENCE to reports/evidence/phase-01fa. See reports/PHASE-01FA-IMPLEMENTATION-REPORT.md for the complete checks and recovery snapshot.
+
+## Phase 01F-A closure checks
+
+Run `python -X utf8 tests/phase01fa_closure_qa.py` in the existing Playwright environment. The checks use Edge and Chrome at desktop and phone widths. See reports/PHASE-01FA-CLOSURE-REPORT.md for the regression details and Phase 01F-B1 handoff.

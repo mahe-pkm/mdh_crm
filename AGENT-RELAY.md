@@ -1,13 +1,13 @@
 # Agent Relay
 
-- Active task ID: MDH-01E-CLOSURE
-- Current milestone: Phase 01E closure
+- Active task ID: MDH-01FA-CLOSURE
+- Current milestone: Phase 01F-A booking register and customer CRM closure
 - Current write owner: NONE
-- Task status: APPROVED
-- Baseline Git commit: Initial Phase 01E checkpoint carrying this record. The package inventory and closure verification record the exact SHA.
-- Outcome: MDH_PHASE01E_BASELINE_READY
-- Scope: Two owner-approved corrections, regression, local checkpoint and source handoff
-- Tests: 40 browser cases and 19 math assertions passed. Original archive, local and LAN previews checked.
-- Evidence: reports/PHASE-01E-CLOSURE-REPORT.md and reports/evidence/phase-01e-closure/
-- Outstanding blockers: None for closure
-- Next action: Owner review of the proposed Phase 01F module sequence. Separate approval is required to implement it.
+- Task status: APPROVAL_PENDING
+- Baseline Git commit: Local commit containing this closure entry. Exact SHA is in the export manifest and closure evidence.
+- Outcome: MDH_PHASE01FA_BASELINE_READY_WITH_WARNINGS
+- Tests: 59 browser cases, 57 logic/math assertions, original archive and two host preview smoke tests passed
+- Evidence: reports/PHASE-01FA-CLOSURE-REPORT.md and reports/evidence/phase-01fa-closure/
+- Recovery: reports/evidence/phase-01fa-closure/before-closure.zip
+- Outstanding blocker: None for the local baseline. Separate-device LAN access was not run.
+- Next action: Owner review of the Phase 01F-B1 GPT source handoff. Hotel implementation requires separate approval.

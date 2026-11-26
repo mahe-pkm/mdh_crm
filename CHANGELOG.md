@@ -30,3 +30,15 @@
 - Corrected the Activities collection label.
 - Prevented stale or cross-service allocation links when charge type/service changes. Compatible links and stable rows remain intact.
 - Completed verified local checkpoint and source handoff for Phase 01F owner review.
+
+## 2026-11-26 — Phase 01F-A
+
+- Integrated the candidate register, read-only detail and customer profile.
+- Added filters, paged return state, safe export, and separate legacy suggestions and explicit identity totals.
+- Verified legacy booking data, privacy, INR balances, all six categories and responsive browser flows.
+
+## 26 November 2026 — Phase 01F-A closure
+
+- Exclude cancelled allocations from saved and review summaries and allocation-derived trip dates. Preserve allocation and financial history.
+- Render readable shared date ranges. Verify both QA fixes in Edge and Chrome and close the local Git baseline.
+- Prepare the Hotel Master and B2B Rate Management source handoff for owner review.

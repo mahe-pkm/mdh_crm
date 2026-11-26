@@ -1262,7 +1262,7 @@ const MDHAdvanced = (() => {
         section(
           "Accommodation",
           state.hotel
-            .filter((r) => rowPopulated("hotel", r))
+            .filter((r) => isActiveAllocation(r) && rowPopulated("hotel", r))
             .map((r) =>
               join(
                 r.property,
@@ -1282,7 +1282,7 @@ const MDHAdvanced = (() => {
         section(
           "Transport",
           state.cab
-            .filter((r) => rowPopulated("cab", r))
+            .filter((r) => isActiveAllocation(r) && rowPopulated("cab", r))
             .map((r) =>
               join(
                 r.category,
@@ -1300,7 +1300,7 @@ const MDHAdvanced = (() => {
         section(
           "Activities",
           state.activity
-            .filter((r) => rowPopulated("activity", r))
+            .filter((r) => isActiveAllocation(r) && rowPopulated("activity", r))
             .map((r) =>
               join(
                 r.name,

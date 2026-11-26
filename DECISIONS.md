@@ -30,3 +30,16 @@
 
 - A changed service clears its incompatible link, even if the new collection has the same raw ID. Preserve compatible links. A previously linked charge awaiting another service allocation is excluded until staff choose a valid replacement.
 - Keep the independently QA-approved Phase 01E editor as the local checkpoint. The proposed Phase 01F scope requires owner approval. Tax, refund, supplier cost approval and other original policy decisions remain open.
+
+## Phase 01F-A
+
+- Label legacy phone suggestions without merging their profile contacts, histories or totals. Use explicit customer IDs and selected legacy anchors for linked profiles.
+- Scope register filter and page restoration to in-app navigation. After edits, preserve the current register when the saved record still matches; otherwise show the unfiltered register.
+- Record Asia/Kolkata date for new local records. Keep legacy unknown dates unknown and exclude them only when a date filter requires one.
+- Keep read-only detail and export projections privacy-bounded. Backend permissions and financial policy remain open.
+
+## Phase 01F-A closure
+
+- Allocation cancellation filters active projections and inferred dates. It preserves nested rows and financial inputs. Explicit booking travel dates remain governed by category rules.
+- A stored historical charge may remain linked to a cancelled allocation. Tax/GST, cancellation fees, refunds, discounts, supplier cost visibility and override authority await owner decisions.
+- Phase 01F-B1 handoff uses synthetic preview data. Design future imports as confidential staged work with explicit rate activation, provenance and historical snapshots.
