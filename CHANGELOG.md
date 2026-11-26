@@ -53,3 +53,13 @@
 
 - Clarified booking sample reset in Settings and verified catalogue retention.
 - Retained staged rate version history and established the verified local hotel baseline. Prepared the vehicle management source handoff.
+
+## 26 November 2026 — Phase 01F-B2
+
+- Integrated synthetic vehicle and driver masters, repeatable booking transport allocations, local conflict checks and private manual estimates.
+- Verified archived history, customer separation, second-tab booking checks, responsive layouts and prior regressions. Prepared the independent QA handoff.
+
+## 26 November 2026 — Phase 01F-B2 closure
+
+- Corrected driver filters, added licence status and exposed prior transport estimates in the internal allocation editor.
+- Verified local closure and prepared the selective itinerary migration source handoff.

@@ -1,3 +1,3 @@
-# MDH-01FB1-CLOSURE
+# MDH-01FB2-CLOSURE
 
-The approved local hotel baseline and verified Phase 01F-B2 source handoff are complete. See reports/PHASE-01FB1-CLOSURE-REPORT.md. Keep both local previews running. Agent Relay write ownership is NONE. Await owner review of the transport handoff.
+The transport baseline and verified itinerary migration source handoff are complete. See reports/PHASE-01FB2-CLOSURE-REPORT.md. Both previews remain running. Agent Relay write ownership is NONE. Await owner review.

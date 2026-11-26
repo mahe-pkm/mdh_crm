@@ -52,3 +52,13 @@ Synthetic hotel rate management and booking integration are ready for owner-appr
 ## Phase 01F-B1 closure checkpoint
 
 Independent hotel QA is accepted and the local baseline is verified. Phase 01F-B2 is the vehicle and driver management candidate. Review the verified transport source handoff before authorizing implementation.
+
+## Phase 01F-B2 checkpoint
+
+Transport master and booking allocation acceptance passed in the synthetic local prototype. Independent Antigravity QA requires owner approval. Later module work and all authenticated scheduling and finance features remain separate.
+
+## Phase 01F-B2 closure and Phase 01F-B3 direction
+
+Independent transport QA is accepted and its three follow-ups passed. Review the Phase 01F-B3 source handoff before authorizing implementation.
+
+Use selective migration from [MDH_Itinerary](https://github.com/mahe-pkm/MDH_Itinerary) at `d0b5aa02bab8cb724009b66a48ee5e1fe81976e6`. Reuse the 71 owner-identified sightseeing records, migrate destination and direction selection into the CRM booking editor, adapt the branded customer itinerary, and develop reusable package and activity management. CRM remains authoritative for customers, bookings and finance. Keep HTML, Bootstrap, vanilla JavaScript, PHP and MySQL. React, Tailwind and Vite are outside the approved architecture. Exclude hardcoded banking data, tax percentages, cancellation policies and unverified claims.

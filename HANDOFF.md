@@ -1,3 +1,3 @@
-# MDH Phase 01F-B1 closure handoff
+# MDH Phase 01F-B2 closure handoff
 
-Antigravity independently approved the hotel catalogue and rate workflow. Settings explains the booking-only sample reset. Use reports/PHASE-01FB1-CLOSURE-REPORT.md for verification and recovery. Start at GPT-START-HERE.md in the verified Phase 01F-B2 handoff ZIP for transport requirements, gaps and integration points. The synthetic prototype remains local. Agent Relay ownership is NONE.
+Read reports/PHASE-01FB2-CLOSURE-REPORT.md and GPT-START-HERE.md in the verified Phase 01F-B3 ZIP. The package contains the committed CRM prototype and itinerary, pricing and catalogue specifications. The separate pinned MDH_Itinerary input is managed by the owner. Agent Relay ownership is NONE. Phase 01F-B3 awaits authorization.

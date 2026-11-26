@@ -1,0 +1,58 @@
+.transport-module,
+.transport-assignment {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-block: 12px;
+}
+.transport-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin-block: 12px;
+}
+.transport-cards .advanced-row {
+  margin: 0;
+}
+.transport-cards h3 {
+  font-size: 1rem;
+}
+.transport-assignment {
+  border: 1px solid var(--mdh-border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.transport-assignment p {
+  margin-block: 8px;
+}
+.transport-module [data-transport-error] {
+  color: var(--mdh-error);
+}
+.transport-module .fields > * {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .transport-module .btnx,
+  .transport-assignment .btnx,
+  .transport-module input,
+  .transport-module select {
+    min-height: 44px;
+  }
+}
+
+.transport-estimate-history {
+  margin-top: 12px;
+}
+.transport-estimate-history summary:focus-visible {
+  outline: 3px solid var(--mdh-focus);
+  outline-offset: 3px;
+}
+.transport-estimate-history ol {
+  margin-bottom: 0;
+  padding-inline-start: 1.25rem;
+}
+@media (max-width: 800px) {
+  .transport-estimate-history summary {
+    min-height: 44px;
+    align-content: center;
+  }
+}

@@ -55,3 +55,14 @@
 
 - Settings clarifies that sample reset applies to bookings and preserves the separate hotel catalogue. Staged rates use new versions and archival to preserve history.
 - Keep vehicle tariffs, kilometre and driver allowances, permits, conflict buffers and override roles open for owner approval. Any local transport candidate uses synthetic fixtures and preserves customer and supplier cost separation.
+
+## Phase 01F-B2
+
+- Local warnings use half-open assignment windows with no buffer, preserve cancelled history, and bind a reason to the observed warnings and assignment inputs. Approval roles, real buffers, tariff structures, privacy and concurrency remain owner/backend decisions.
+- Private manual transport estimates use integer paise with a prior decision history. They neither calculate tariffs nor alter customer prices or paid amounts. Archived resources restore as inactive in the synthetic catalogue.
+
+## Phase 01F-B2 closure and itinerary migration
+
+Driver licence status uses the business date. Driver filtering reflects its operational states. Prior estimate history stays in the internal editor.
+
+Use selective migration from [MDH_Itinerary](https://github.com/mahe-pkm/MDH_Itinerary) at `d0b5aa02bab8cb724009b66a48ee5e1fe81976e6`. Reuse the 71 owner-identified sightseeing records, migrate destination and direction selection into the CRM booking editor, adapt the branded customer itinerary, and develop reusable package and activity management. CRM remains authoritative for customers, bookings and finance. Keep HTML, Bootstrap, vanilla JavaScript, PHP and MySQL. React, Tailwind and Vite are outside the approved architecture. Exclude hardcoded banking data, tax percentages, cancellation policies and unverified claims.

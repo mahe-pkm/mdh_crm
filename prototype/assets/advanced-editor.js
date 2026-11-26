@@ -56,6 +56,18 @@ const MDHAdvanced = (() => {
         ["", "Demo Driver A", "Demo Driver B"],
       ],
       ["driverMobile", "Driver mobile", "readonly"],
+      [
+        "status",
+        "Assignment status",
+        ["", "requested", "tentative", "confirmed", "cancelled"],
+      ],
+      ["passengerCount", "Passengers on this leg (optional)", "number", "1"],
+      ["driverAllowance", "Private driver allowance reference (₹)", "money"],
+      ["permitCost", "Private permit reference (₹)", "money"],
+      ["tollParking", "Private toll / parking reference (₹)", "money"],
+      ["transportCost", "Private total supplier estimate (₹)", "money"],
+      ["transportCostReason", "Private estimate reason"],
+      ["conflictReason", "Conflict decision reason (demo)"],
     ],
     activity: [
       ["name", "Activity / experience"],
@@ -261,7 +273,32 @@ const MDHAdvanced = (() => {
   function rowMarkup(key, row, index, parent = "") {
     const buttons = (action, text, disabled = false) =>
       `<button type="button" class="btnx secondary" data-advanced-action="${action}" ${disabled ? "disabled" : ""}>${text}</button>`;
-    return `<article class="advanced-row" data-advanced-kind="${key}" data-row-id="${esc(row.id)}" ${parent ? `data-parent-id="${esc(parent)}"` : ""}><div class="advanced-row-heading"><strong>${labels[key]} ${index + 1}</strong><div class="advanced-actions">${buttons("up", "Move up", index === 0)}${buttons("down", "Move down")}${buttons("remove", "Remove")}</div></div><div class="fields">${schemas[key].map(([k, l, t, m]) => fieldMarkup(k, l, t, m, row[k], index === 0 ? legacyFields[key]?.[k] : null)).join("")}</div>${key === "hotel" ? '<p class="muted advanced-computed" data-nights></p><p data-hotel-snapshot role="status" hidden></p>' + MDHHotels.allocationMarkup(row) : ""}${key === "charges" ? '<p class="muted advanced-computed" data-line-total></p>' : ""}${key === "itinerary" ? `<div class="advanced-stops">${row.stops.map((s, i) => rowMarkup("stop", s, i, row.id)).join("")}</div>${buttons("add-stop", "+ Add stop")}` : ""}</article>`;
+    return `<article class="advanced-row" data-advanced-kind="${key}" data-row-id="${esc(row.id)}" ${parent ? `data-parent-id="${esc(parent)}"` : ""}><div class="advanced-row-heading"><strong>${labels[key]} ${index + 1}</strong><div class="advanced-actions">${buttons("up", "Move up", index === 0)}${buttons("down", "Move down")}${buttons("remove", "Remove")}</div></div><div class="fields">${schemas[
+      key
+    ]
+      .map(([k, l, t, m]) => {
+        if (key === "cab" && ["fleet", "driverChoice"].includes(k))
+          return `<label>${l}<span class="select-control"><select data-advanced-field="${k}">${MDHTransport.options(
+            k,
+            row,
+          )
+            .map(
+              ([v, label]) =>
+                `<option value="${esc(v)}" ${v === row[k] ? "selected" : ""}>${esc(label)}</option>`,
+            )
+            .join("")}</select></span></label>`;
+        return fieldMarkup(
+          k,
+          l,
+          key === "cab" && k === "category" ? MDHTransport.categories(row) : t,
+          m,
+          row[k],
+          index === 0 ? legacyFields[key]?.[k] : null,
+        );
+      })
+      .join(
+        "",
+      )}</div>${key === "hotel" ? '<p class="muted advanced-computed" data-nights></p><p data-hotel-snapshot role="status" hidden></p>' + MDHHotels.allocationMarkup(row) : ""}${key === "cab" ? MDHTransport.allocationMarkup() : ""}${key === "charges" ? '<p class="muted advanced-computed" data-line-total></p>' : ""}${key === "itinerary" ? `<div class="advanced-stops">${row.stops.map((s, i) => rowMarkup("stop", s, i, row.id)).join("")}</div>${buttons("add-stop", "+ Add stop")}` : ""}</article>`;
   }
   function renderList(key) {
     const target = form.querySelector(`[data-advanced-list="${key}"]`);
@@ -474,6 +511,16 @@ const MDHAdvanced = (() => {
       included,
     };
   }
+  function transportCandidates() {
+    let latest = records;
+    try {
+      latest = readRecords();
+    } catch {
+      // The booking persistence layer protects unreadable records from writes.
+    }
+    return MDHTransport.candidates(latest, editingId, state.cab);
+  }
+
   function refresh() {
     if (!form) return;
     syncChargeLinks();
@@ -490,6 +537,11 @@ const MDHAdvanced = (() => {
     }
     for (const row of form.querySelectorAll('[data-advanced-kind="hotel"]'))
       MDHHotels.updateAllocation(getRow(row).row, row);
+    if (state.cab && selectedServices(form).includes("cab")) {
+      const others = transportCandidates();
+      for (const row of form.querySelectorAll('[data-advanced-kind="cab"]'))
+        MDHTransport.updateAllocation(getRow(row).row, row, others);
+    }
     for (const el of form.querySelectorAll("[data-line-total]")) {
       const r = getRow(el).row;
       const p = lineTotal(r);
@@ -805,20 +857,19 @@ const MDHAdvanced = (() => {
         key === "cab" &&
         ["fleet", "driverChoice"].includes(el.dataset.advancedField)
       ) {
-        const fleetIds = {
-          "Trial Sedan": "DEMO-VEH-01",
-          "Trial Innova": "DEMO-VEH-02",
-        };
-        const mobiles = {
-          "Demo Driver A": "9000000101",
-          "Demo Driver B": "9000000102",
-        };
-        row.registration = fleetIds[row.fleet] ?? "";
-        row.driverMobile = mobiles[row.driverChoice] ?? "";
-        container.querySelector("[data-advanced-field=registration]").value =
-          row.registration;
-        container.querySelector("[data-advanced-field=driverMobile]").value =
-          row.driverMobile;
+        MDHTransport.selectIdentity(row, el.dataset.advancedField);
+        for (const k of [
+          "registration",
+          "driverMobile",
+          "vehicle",
+          "driver",
+          "category",
+        ]) {
+          const control = container.querySelector(
+            `[data-advanced-field="${k}"]`,
+          );
+          if (control) control.value = row[k] ?? "";
+        }
       }
       if (
         key === "charges" &&
@@ -904,6 +955,24 @@ const MDHAdvanced = (() => {
   function onClick(event) {
     const btn = event.target.closest("button");
     if (!btn) return;
+    if (btn.dataset.transportBook) {
+      const { row, container } = getRow(btn);
+      const warnings = MDHTransport.issues(
+        row,
+        MDHTransport.read(),
+        transportCandidates(),
+      );
+      const ok =
+        btn.dataset.transportBook === "cost"
+          ? MDHTransport.recordCost(row)
+          : MDHTransport.recordWarning(row, warnings);
+      container.querySelector("[data-transport-result]").textContent = ok
+        ? "Decision recorded locally; save the booking. No approval is enforced."
+        : "Enter a valid amount and reason, or review the warning and provide a reason.";
+      if (ok) dirty = true;
+      refresh();
+      return;
+    }
     if (btn.dataset.hotelBook) {
       const { row, container } = getRow(btn);
       if (MDHHotels.bookAction(row, btn.dataset.hotelBook, container)) {
@@ -1095,7 +1164,7 @@ const MDHAdvanced = (() => {
     if (errors.length && !form.querySelector('[aria-invalid="true"]'))
       feedback("");
   }
-  function validate(record, draft) {
+  function validate(record, draft, latestBookings) {
     clearErrors();
     const active = record.services;
     const confirmation = confirmationStatuses.includes(record.status) && !draft;
@@ -1165,7 +1234,39 @@ const MDHAdvanced = (() => {
               "Enter at least one room.",
             );
         }
-        if (key === "cab" && (row.start || row.end)) {
+        if (key === "cab" && isActiveAllocation(row)) {
+          const warnings = MDHTransport.issues(
+            row,
+            MDHTransport.read(),
+            latestBookings
+              ? MDHTransport.candidates(latestBookings, editingId, state.cab)
+              : transportCandidates(),
+          );
+          if (
+            (confirmation ||
+              row.status === "confirmed" ||
+              warnings.some((w) => / conflict · |not active/.test(w))) &&
+            warnings.length &&
+            !MDHTransport.warningAccepted(row, warnings)
+          )
+            flag(
+              nestedControl(row, "conflictReason"),
+              "Review the transport warning and record a reasoned demo decision before confirmation. Manager authorization is not implemented.",
+            );
+          if (
+            (confirmation || row.status === "confirmed") &&
+            ["changed", "unrecorded"].includes(MDHTransport.costState(row))
+          )
+            flag(
+              nestedControl(row, "transportCost"),
+              "Record the current private transport estimate before confirmation.",
+            );
+        }
+        if (
+          key === "cab" &&
+          isActiveAllocation(row) &&
+          (row.start || row.end)
+        ) {
           if (confirmation || row.start)
             check(
               "start",

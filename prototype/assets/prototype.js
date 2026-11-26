@@ -127,7 +127,9 @@ function isActiveAllocation(row) {
   return (
     row != null &&
     typeof row === "object" &&
-    String(row.status ?? "").trim().toLowerCase() !== "cancelled"
+    String(row.status ?? "")
+      .trim()
+      .toLowerCase() !== "cancelled"
   );
 }
 function tripDates(record) {
@@ -387,6 +389,7 @@ function go(page) {
   MDHCRM.resetNavigation();
   dirty = false;
   current = page;
+  MDHTransport.resetView();
   $("crumb").textContent = page;
   setNavigation(false);
   render();
@@ -724,8 +727,14 @@ function render() {
     h = renderCustomers();
   } else if (current === "Calendar") {
     h = renderCalendar();
+  } else if (["Vehicles", "Drivers"].includes(current)) {
+    h =
+      title(current, "Transport master — demo") +
+      MDHTransport.render(current, records);
   } else if (current === "Hotels") {
-    h = title("Hotels", "Hotel master and B2B rate management — demo") + MDHHotels.render();
+    h =
+      title("Hotels", "Hotel master and B2B rate management — demo") +
+      MDHHotels.render();
   } else if (current === "Reports") {
     h =
       title("Reports", "Calculated from local demo records") +
@@ -733,7 +742,7 @@ function render() {
   } else if (current === "Settings") {
     h =
       title("Settings", "Prototype configuration") +
-      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings. The hotel catalogue and rates are kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
+      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings. The hotel catalogue and rates are kept. The transport catalogue is also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
   } else {
     h =
       title(current, "Module layout preview") +
@@ -1192,7 +1201,10 @@ async function save(form, id, draft) {
   record.itineraryPending = form.elements.itineraryPending.checked;
   if (!draft && !validation(form, record)) return;
   MDHAdvanced.collect(record);
-  if (!MDHAdvanced.validate(record, draft)) return;
+  if (!MDHAdvanced.validate(record, draft)) {
+    MDHAdvanced.refresh();
+    return;
+  }
   const invalidNumber = [
     ...form.querySelectorAll('input[type="number"][name]'),
   ].find((field) => !field.closest("[hidden]") && field.validity.badInput);
@@ -1212,7 +1224,21 @@ async function save(form, id, draft) {
   if (draft) record.status = "Draft";
   const original = id && records.find((saved) => saved.id === id);
   form.dataset.saving = "true";
+  let assignmentConflict = false;
   const saved = await persist((latest) => {
+    if (
+      !draft &&
+      record.services.includes("cab") &&
+      !MDHAdvanced.validate(record, false, latest)
+    ) {
+      assignmentConflict = true;
+      MDHAdvanced.refresh();
+      const error = new Error(
+        "Review the current booking warnings before saving again.",
+      );
+      error.name = "RecordConflict";
+      throw error;
+    }
     if (!id) return [...latest, record];
     const current = latest.find((row) => row.id === id);
     if (!current || JSON.stringify(current) !== JSON.stringify(original)) {
@@ -1228,6 +1254,7 @@ async function save(form, id, draft) {
   });
   delete form.dataset.saving;
   if (!saved) {
+    if (assignmentConflict) return;
     feedback("Changes are still open. Demo data was not saved.");
     $("form-feedback").focus();
     return;
@@ -1244,4 +1271,5 @@ window.addEventListener("beforeunload", (e) => {
 });
 MDHCRM.bind();
 MDHHotels.bind();
+MDHTransport.bind();
 render();

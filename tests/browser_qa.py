@@ -287,6 +287,8 @@ def module_case(page):
     button(page,"Sample Guest").click()
     expect(field(page,"name")).to_have_value("Sample Guest")
     nav(page,"Vehicles")
+    expect(page.locator(".transport-cards")).to_contain_text("Trial Sedan")
+    nav(page,"Packages")
     expect(page.get_by_text("Module layout preview")).to_be_visible()
     nav(page,"Settings")
     def setname():
