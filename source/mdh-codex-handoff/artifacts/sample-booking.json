@@ -1,0 +1,62 @@
+{
+  "customer": {
+    "name": "Sample Guest",
+    "mobile": "+91 9000000000",
+    "whatsapp": "+91 9000000000",
+    "email": "sample@example.test",
+    "country": "India"
+  },
+  "booking": {
+    "booking_type": "full_kerala_package",
+    "booking_status": "inquiry",
+    "booking_source": "whatsapp",
+    "adults": 2,
+    "children": 1,
+    "child_ages": [8],
+    "package_name": "Sample Kerala Holiday",
+    "pickup_at": "2026-12-06T10:00:00+05:30",
+    "pickup_location": "Cochin Airport",
+    "drop_at": "2026-12-12T16:00:00+05:30",
+    "drop_location": "Cochin Railway Station",
+    "pricing_mode": "package",
+    "discount_amount": "0.00",
+    "tax_amount": "0.00",
+    "currency": "INR",
+    "special_requests": "Sample data only; replace with actual guest requirements after consent."
+  },
+  "charges": [
+    {
+      "charge_type": "package",
+      "description": "Sample 6-night Kerala package",
+      "quantity": "1.00",
+      "unit_price": "45000.00",
+      "line_total": "45000.00",
+      "is_customer_visible": true
+    }
+  ],
+  "hotel_allocations": [
+    {
+      "property_name_snapshot": "Sample Munnar Hotel",
+      "destination": "Munnar",
+      "check_in": "2026-12-06",
+      "check_out": "2026-12-09",
+      "room_count": 1,
+      "extra_beds": 0,
+      "allocation_status": "requested"
+    },
+    {
+      "property_name_snapshot": "Sample Alleppey Hotel",
+      "destination": "Alleppey",
+      "check_in": "2026-12-09",
+      "check_out": "2026-12-10",
+      "room_count": 1,
+      "extra_beds": 0,
+      "allocation_status": "requested"
+    }
+  ],
+  "itinerary_days": [
+    {"day_number": 1, "itinerary_date": "2026-12-06", "title": "Arrival and transfer to Munnar", "stops": ["Cochin Airport", "Munnar"]},
+    {"day_number": 2, "itinerary_date": "2026-12-07", "title": "Munnar sightseeing", "stops": ["Mattupetty", "Echo Point", "Kundala Lake"]},
+    {"day_number": 3, "itinerary_date": "2026-12-08", "title": "Munnar experiences", "stops": ["Tea Plantation", "Tea Factory"]}
+  ]
+}

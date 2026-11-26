@@ -1,0 +1,57 @@
+name: mdh-crm
+x-mysql: &mysql
+  image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+  command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+  healthcheck:
+    test:
+      - CMD-SHELL
+      - >-
+        MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp -h 127.0.0.1
+        -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -Ne 'SELECT 1' 
+    interval: 5s
+    timeout: 4s
+    retries: 24
+    start_period: 35s
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    ports:
+      - "127.0.0.1:${MDH_APP_PORT:-8180}:80"
+    volumes:
+      - ./prototype:/var/www/html/prototype:ro
+    networks: [dev]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/prototype/') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  db:
+    <<: *mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MDH_DB_ROOT_PASSWORD:?Set MDH_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: mdh_booking
+      MYSQL_USER: mdh_dev
+      MYSQL_PASSWORD: ${MDH_DB_PASSWORD:?Set MDH_DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    networks: [dev]
+  db-test:
+    <<: *mysql
+    profiles: [test]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MDH_TEST_DB_ROOT_PASSWORD:?Set MDH_TEST_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: mdh_booking_test
+      MYSQL_USER: mdh_test
+      MYSQL_PASSWORD: ${MDH_TEST_DB_PASSWORD:?Set MDH_TEST_DB_PASSWORD}
+    volumes:
+      - test-data:/var/lib/mysql
+    networks: [test]
+networks:
+  dev:
+  test:
+    internal: true
+volumes:
+  db-data:
+  test-data:

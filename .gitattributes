@@ -1,0 +1,3 @@
+# Preserve archived files and exported frontend byte for byte.
+/source/** -text
+/prototype/** -text

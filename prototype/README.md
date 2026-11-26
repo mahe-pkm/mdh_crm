@@ -1,0 +1,3 @@
+# MDH prototype v0.1
+Open index.html in a modern browser. Bootstrap 5 CSS is loaded from CDN; custom CSS provides the core layout offline. Synthetic data only. Browser localStorage persists bookings; reset in Settings. No backend, authentication or actual communications.
+Implemented: dashboard, searchable booking register, booking create/edit/draft, collapsible service sections by type (data retained), customer directory, month calendar, follow-up and balance lists, report export. Other navigation modules are placeholders. Pricing is simplified, not a ledger. No authoritative IDs, full validation, repeatable allocations or itinerary editor yet. Source: original handoff docs 02 and 07 and sample-booking.json. JS syntax checked; browser runtime and visual QA pending.

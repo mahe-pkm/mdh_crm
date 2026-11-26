@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "language": "en",
+  "notes": [
+    "Templates are starting content and must be editable by authorized MDH staff.",
+    "WhatsApp Click-to-Chat is prefilled only; staff must review and press Send in WhatsApp.",
+    "Do not include internal notes, supplier costs or profit in customer messages."
+  ],
+  "templates": [
+    {
+      "key": "booking_confirmation_whatsapp",
+      "name": "Booking Confirmation",
+      "channel": "whatsapp",
+      "category": "booking",
+      "subject": null,
+      "body": "Dear {{customer_name}} 😊\n\nGreetings from Munnar Dreams Holidays!\n\nYour booking has been confirmed.\n\nBooking ID: {{booking_code}}\nTravel Date: {{pickup_date}}\nPickup: {{pickup_location}}\nDrop: {{drop_location}}\nGuests: {{adults}} Adults + {{children}} Kids\n\nTotal Package: ₹{{total_amount}}\nAdvance Paid: ₹{{net_paid}}\nBalance: ₹{{balance_amount}}\n\nWe look forward to making your Kerala trip memorable.\n\nRegards,\nMunnar Dreams Holidays\n{{company_phone}}",
+      "variables": ["customer_name", "booking_code", "pickup_date", "pickup_location", "drop_location", "adults", "children", "total_amount", "net_paid", "balance_amount", "company_phone"]
+    },
+    {
+      "key": "payment_received_whatsapp",
+      "name": "Payment Received",
+      "channel": "whatsapp",
+      "category": "payment",
+      "subject": null,
+      "body": "Dear {{customer_name}} 😊\n\nWe have received your payment for booking {{booking_code}}.\n\nAmount received: ₹{{payment_amount}}\nPayment date: {{payment_date}}\nPayment method: {{payment_method}}\nTotal booking amount: ₹{{total_amount}}\nBalance amount: ₹{{balance_amount}}\n\nThank you!\nMunnar Dreams Holidays",
+      "variables": ["customer_name", "booking_code", "payment_amount", "payment_date", "payment_method", "total_amount", "balance_amount"]
+    },
+    {
+      "key": "balance_reminder_whatsapp",
+      "name": "Balance Payment Reminder",
+      "channel": "whatsapp",
+      "category": "payment",
+      "subject": null,
+      "body": "Dear {{customer_name}} 😊\n\nA friendly reminder regarding your upcoming trip.\n\nBooking ID: {{booking_code}}\nTravel date: {{pickup_date}}\nTotal amount: ₹{{total_amount}}\nAmount paid: ₹{{net_paid}}\nBalance due: ₹{{balance_amount}}\n\nKindly arrange the balance payment as per your booking schedule. Please contact us if you need any assistance.\n\nMunnar Dreams Holidays",
+      "variables": ["customer_name", "booking_code", "pickup_date", "total_amount", "net_paid", "balance_amount"]
+    },
+    {
+      "key": "pickup_reminder_whatsapp",
+      "name": "Pickup Reminder",
+      "channel": "whatsapp",
+      "category": "travel",
+      "subject": null,
+      "body": "Dear {{customer_name}} 😊\n\nYour Munnar Dreams Holidays trip is approaching!\n\nBooking ID: {{booking_code}}\nPickup date: {{pickup_date}}\nPickup time: {{pickup_time}}\nPickup location: {{pickup_location}}\nDestination: {{drop_location}}\nVehicle: {{vehicle_name}}\nPassengers: {{passenger_count}}\n\nPlease keep your phone reachable around the pickup time.\nHave a wonderful trip! 🌿\n\nMunnar Dreams Holidays",
+      "variables": ["customer_name", "booking_code", "pickup_date", "pickup_time", "pickup_location", "drop_location", "vehicle_name", "passenger_count"]
+    },
+    {
+      "key": "driver_details_whatsapp",
+      "name": "Driver Details",
+      "channel": "whatsapp",
+      "category": "travel",
+      "subject": null,
+      "body": "Dear {{customer_name}} 😊\n\nYour vehicle and driver have been assigned.\n\nDriver: {{driver_name}}\nDriver contact: {{driver_phone}}\nVehicle: {{vehicle_name}}\nVehicle number: {{vehicle_number}}\nPickup date/time: {{pickup_datetime}}\nPickup location: {{pickup_location}}\n\nHave a safe and comfortable journey!\nMunnar Dreams Holidays",
+      "variables": ["customer_name", "driver_name", "driver_phone", "vehicle_name", "vehicle_number", "pickup_datetime", "pickup_location"]
+    },
+    {
+      "key": "thank_you_review_whatsapp",
+      "name": "Thank You and Review Request",
+      "channel": "whatsapp",
+      "category": "post_trip",
+      "subject": null,
+      "body": "Dear {{customer_name}} 😊\n\nThank you for travelling with Munnar Dreams Holidays! We hope you had a memorable experience exploring Kerala. 🌿\n\nYour feedback means a lot to us. We would be grateful if you could share your experience here:\n{{review_url}}\n\nWarm regards,\nMunnar Dreams Holidays",
+      "variables": ["customer_name", "review_url"]
+    },
+    {
+      "key": "booking_confirmation_email",
+      "name": "Booking Confirmation Email",
+      "channel": "email",
+      "category": "booking",
+      "subject": "Booking Confirmation — {{booking_code}} | Munnar Dreams Holidays",
+      "body": "Dear {{customer_name}},\n\nGreetings from Munnar Dreams Holidays.\n\nWe are pleased to confirm your travel arrangements.\n\nBooking ID: {{booking_code}}\nTravel date: {{pickup_date}}\nPickup: {{pickup_location}}\nDrop: {{drop_location}}\nPassengers: {{passenger_count}}\n\nTotal amount: ₹{{total_amount}}\nAmount received: ₹{{net_paid}}\nBalance amount: ₹{{balance_amount}}\n\nPlease contact our travel desk if you need any assistance. We look forward to welcoming you to Kerala.\n\nWarm regards,\nMunnar Dreams Holidays\n{{company_phone}}\n{{company_email}}",
+      "variables": ["customer_name", "booking_code", "pickup_date", "pickup_location", "drop_location", "passenger_count", "total_amount", "net_paid", "balance_amount", "company_phone", "company_email"]
+    },
+    {
+      "key": "quotation_email",
+      "name": "Quotation Email",
+      "channel": "email",
+      "category": "quotation",
+      "subject": "Travel Quotation — {{booking_code}} | Munnar Dreams Holidays",
+      "body": "Dear {{customer_name}},\n\nThank you for contacting Munnar Dreams Holidays. Please find your travel quotation for booking reference {{booking_code}}.\n\nTravel dates: {{travel_date_range}}\nPassengers: {{passenger_count}}\nQuoted amount: ₹{{total_amount}}\n\nThe quotation is subject to the stated validity and availability. Please contact us to confirm the arrangements.\n\nRegards,\nMunnar Dreams Holidays\n{{company_phone}}",
+      "variables": ["customer_name", "booking_code", "travel_date_range", "passenger_count", "total_amount", "company_phone"]
+    }
+  ]
+}

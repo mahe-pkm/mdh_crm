@@ -1,0 +1,11 @@
+.env
+/vendor/
+/node_modules/
+/storage/logs/*
+/storage/cache/*
+/storage/documents/*
+/storage/exports/*
+/database/backups/*
+.phpunit.cache/
+.DS_Store
+Thumbs.db

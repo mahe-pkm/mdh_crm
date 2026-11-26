@@ -1,0 +1,15 @@
+MUNNAR DREAMS HOLIDAYS — CODEX PROJECT HANDOFF
+Version: 1.0
+Prepared: 2026-11-25
+
+This package contains 37 handoff files across product requirements, booking form, business rules, architecture, database schema/seeds, API contracts, UI wireframes, internal calendar and reminders, WhatsApp/email communication, security, testing, deployment, migration, roadmap, release checklist, Codex instructions, starter artifacts and the original Google Apps Script source.
+
+IMPORTANT: This is a complete implementation handoff/specification pack, not a finished runnable application. Codex should use it to build the application milestone by milestone. No live credentials, production settings, passwords or actual customer records are included.
+
+Legacy source included:
+source/google-apps-script/MDH_Booking_Database.gs (396 lines, copied from supplied conversation source)
+
+Validation performed during packaging:
+- JSON parse checks passed for templates, sample booking and Composer starter.
+- OpenAPI YAML parsed successfully (OpenAPI 3.1.0; 13 paths).
+- SQL was structurally inspected for expected tables and rules. A MySQL server/client was not available in this environment, so the migration was not executed against a live MySQL instance.

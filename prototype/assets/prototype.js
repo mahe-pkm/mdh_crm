@@ -1,0 +1,1138 @@
+const $ = (id) => document.getElementById(id),
+  esc = (x) =>
+    String(x ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    ),
+  types = [
+    "Cab Only",
+    "Hotel Only",
+    "Tour Package",
+    "Full Kerala Package",
+    "Activity / Experience",
+    "Custom Package",
+  ],
+  statuses = [
+    "Inquiry",
+    "Quotation sent",
+    "Follow up required",
+    "Negotiation",
+    "Confirmed",
+    "Advance paid",
+    "On trip",
+    "Completed",
+    "Cancelled",
+    "Lost",
+  ],
+  pages = [
+    "Dashboard",
+    "Bookings",
+    "Customers",
+    "Calendar",
+    "Follow-ups",
+    "Payments & Accounts",
+    "Vehicles",
+    "Drivers",
+    "Hotels",
+    "Packages",
+    "Activities / Experiences",
+    "Itineraries",
+    "Reports",
+    "Message Templates",
+    "Staff & Permissions",
+    "Settings",
+  ];
+const timezone = "Asia/Kolkata";
+const storageKey = "mdh-demo-v1";
+const dateParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: timezone,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const inr = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+});
+function today() {
+  const parts = Object.fromEntries(
+    dateParts.formatToParts().map((part) => [part.type, part.value]),
+  );
+  return parts.year + "-" + parts.month + "-" + parts.day;
+}
+function dayOffset(offset) {
+  const date = new Date(today() + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+function paise(amount) {
+  return Math.round(Number(amount || 0) * 100);
+}
+function money(amountInPaise) {
+  return inr.format(amountInPaise / 100);
+}
+function balance(record) {
+  return paise(record.total) - paise(record.paid);
+}
+function balanceText(amount) {
+  if (amount < 0) return "Credit " + money(-amount);
+  if (amount > 0) return "Due " + money(amount);
+  return money(0);
+}
+const referencePattern = /^DEMO-([0-9]{3,12})$/;
+
+function withReferences(rows) {
+  const occupied = new Set();
+  const preferred = rows.map((record) => {
+    for (const value of [record.reference, record.id]) {
+      if (
+        referencePattern.test(value) &&
+        !occupied.has(Number(value.slice(5)))
+      ) {
+        occupied.add(Number(value.slice(5)));
+        return value;
+      }
+    }
+    return null;
+  });
+  let next = 1;
+  return rows.map((record, index) => {
+    let reference = preferred[index];
+    if (!reference) {
+      while (occupied.has(next)) next++;
+      reference = "DEMO-" + String(next).padStart(3, "0");
+      occupied.add(next++);
+    }
+    return { ...record, reference };
+  });
+}
+function dateOnly(value) {
+  const iso =
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
+  if (!iso) return "";
+  const parsed = new Date(iso + "T00:00:00Z");
+  return Number.isFinite(parsed.valueOf()) &&
+    parsed.toISOString().slice(0, 10) === iso
+    ? iso
+    : "";
+}
+function tripDates(record) {
+  const travel = { start: dateOnly(record.start), end: dateOnly(record.end) };
+  const hotel = {
+    start: dateOnly(record.checkin),
+    end: dateOnly(record.checkout),
+  };
+  const activity = {
+    start: dateOnly(
+      typeof record.activitydate === "string"
+        ? record.activitydate.split("T")[0]
+        : "",
+    ),
+    end: "",
+  };
+  const empty = { start: "", end: "" };
+  const selected = record.services;
+  const active = (service) =>
+    !Array.isArray(selected) || selected.includes(service);
+  if (record.type === "Hotel Only") return active("hotel") ? hotel : empty;
+  if (record.type === "Activity / Experience")
+    return active("activity") ? activity : empty;
+  if (record.type !== "Custom Package")
+    return active("travel") ? travel : empty;
+  if (active("travel") && travel.start) return travel;
+  return (
+    [
+      ["hotel", hotel],
+      ["activity", activity],
+    ]
+      .filter(([service, dates]) => active(service) && dates.start)
+      .map(([, dates]) => dates)
+      .sort((left, right) => left.start.localeCompare(right.start))[0] ||
+    (active("travel") ? travel : empty)
+  );
+}
+function scheduledTrips() {
+  return records
+    .filter((record) => !["Cancelled", "Lost", "Draft"].includes(record.status))
+    .map((record) => ({ record, start: tripDates(record).start }))
+    .filter((trip) => trip.start)
+    .sort((left, right) => left.start.localeCompare(right.start));
+}
+const seed = [
+  {
+    id: "DEMO-001",
+    name: "Sample Guest",
+    phone: "9000000000",
+    type: types[3],
+    start: dayOffset(2),
+    end: dayOffset(8),
+    adults: 2,
+    kids: 1,
+    total: 45000,
+    paid: 15000,
+    status: "Advance paid",
+    consultant: "Demo consultant",
+    pickup: "Cochin Airport",
+    drop: "Cochin Railway Station",
+    follow: dayOffset(1),
+  },
+  {
+    id: "DEMO-002",
+    name: "Demo Traveller B",
+    phone: "9000000001",
+    type: types[0],
+    start: dayOffset(4),
+    end: dayOffset(5),
+    adults: 2,
+    kids: 0,
+    total: 8500,
+    paid: 0,
+    status: "Inquiry",
+    follow: dayOffset(2),
+  },
+  {
+    id: "DEMO-003",
+    name: "Demo Traveller C",
+    phone: "9000000002",
+    type: types[1],
+    hotel: "Sample Hotel",
+    checkin: dayOffset(6),
+    checkout: dayOffset(8),
+    adults: 3,
+    kids: 0,
+    total: 18000,
+    paid: 18000,
+    status: "Confirmed",
+  },
+];
+let records,
+  current = "Dashboard",
+  dirty = false,
+  storageProblem = "";
+let month = new Date(today().slice(0, 7) + "-01T00:00:00Z");
+let toastTimer;
+const mobile = matchMedia("(max-width: 800px)");
+const toggle = $("nav-toggle");
+
+function showStorageWarning(message) {
+  $("storage-warning").textContent = message;
+  $("storage-warning").hidden = !message;
+}
+function readRecords() {
+  const raw = localStorage.getItem(storageKey);
+  if (raw === null) return withReferences(seed);
+  const saved = JSON.parse(raw);
+  if (
+    !Array.isArray(saved) ||
+    !saved.every(
+      (record) =>
+        record &&
+        typeof record.id === "string" &&
+        types.includes(record.type) &&
+        ["total", "paid", "adults", "kids"].every((key) =>
+          Number.isFinite(Number(record[key] ?? 0)),
+        ),
+    ) ||
+    new Set(saved.map((record) => record.id)).size !== saved.length
+  )
+    throw new Error("Invalid saved records");
+  return withReferences(
+    saved.map((record) => {
+      // The original sample used travel inputs for its hotel dates.
+      if (
+        record.id === "DEMO-003" &&
+        record.type === "Hotel Only" &&
+        !record.reference &&
+        !record.checkin &&
+        !record.checkout
+      ) {
+        return {
+          ...record,
+          checkin: dateOnly(record.start),
+          checkout: dateOnly(record.end),
+        };
+      }
+      return record;
+    }),
+  );
+}
+function loadRecords() {
+  try {
+    return readRecords();
+  } catch {
+    storageProblem =
+      "Saved demo data could not be read. Sample records are shown. To replace unreadable data, use Reset sample data in Settings.";
+    showStorageWarning(storageProblem);
+    return withReferences(seed);
+  }
+}
+async function persist(update, reset = false) {
+  if (storageProblem && !reset) return false;
+  const write = () => {
+    const next = withReferences(update(reset ? [] : readRecords()));
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    records = next;
+  };
+  try {
+    if (navigator.locks) await navigator.locks.request(storageKey, write);
+    else write();
+  } catch (error) {
+    showStorageWarning(
+      error.name === "RecordConflict"
+        ? error.message
+        : "The browser could not save demo data. Check storage permissions or available space and try again.",
+    );
+    return false;
+  }
+  storageProblem = "";
+  showStorageWarning("");
+  return true;
+}
+function toast(message) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = message;
+  $("toast").style.display = "block";
+  toastTimer = setTimeout(() => ($("toast").style.display = "none"), 2600);
+}
+function setNavigation(open, restoreFocus = false) {
+  open = open && mobile.matches;
+  document.documentElement.style.setProperty(
+    "--mobile-header-height",
+    document.querySelector("header").offsetHeight + "px",
+  );
+  $("side").classList.toggle("open", open);
+  $("nav-backdrop").hidden = !open;
+  $("view").inert = open;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute(
+    "aria-label",
+    open ? "Close navigation" : "Open navigation",
+  );
+  if (open) $("nav").querySelector(".active")?.focus();
+  if (restoreFocus && mobile.matches) toggle.focus();
+}
+function focusHeading() {
+  $("view").querySelector("h1")?.focus();
+}
+function canLeave() {
+  return (
+    !$("booking")?.dataset.saving &&
+    (!dirty || confirm("Discard unsaved changes?"))
+  );
+}
+function go(page) {
+  if (!canLeave()) return;
+  dirty = false;
+  current = page;
+  $("crumb").textContent = page;
+  setNavigation(false);
+  render();
+  focusHeading();
+}
+toggle.addEventListener("click", () => {
+  const open = toggle.getAttribute("aria-expanded") !== "true";
+  setNavigation(open, !open);
+});
+$("nav-backdrop").addEventListener("click", () => setNavigation(false, true));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && $("side").classList.contains("open"))
+    setNavigation(false, true);
+});
+mobile.addEventListener("change", () => setNavigation(false));
+$("view").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-booking-id]");
+  if (button) edit(button.dataset.bookingId);
+});
+function bookingButton(record, label) {
+  return (
+    '<button type="button" class="btnx secondary" data-booking-id="' +
+    esc(record.id) +
+    '">' +
+    esc(label) +
+    "</button>"
+  );
+}
+records = loadRecords();
+const navIconPaths = [
+  "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  "M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h6",
+  "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4 M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
+  "M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M8 15h.01 M12 15h.01 M16 15h.01",
+  "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v5l3 2",
+  "M3 7h17v13H3z M3 7l14-3v3 M20 11h-6v5h6",
+  "M5 16h14 M5 16v3 M19 16v3 M3 16v-4l3-6h12l3 6v4z M3 12h18 M7 14h.01 M17 14h.01",
+  "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M3.5 10h17 M8 10l4 5 4-5 M12 15v6",
+  "M3 20V5h18v15 M3 16h18 M7 9h2v3H7z M15 9h2v3h-2z M10 20v-4h4v4",
+  "M3 8h18v13H3z M3 8l3-5h12l3 5 M12 3v18 M3 12h18",
+  "M12 22l7-7a8 8 0 1 0-14 0z M14 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+  "M4 6h10a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h10 M16 14l4 4-4 4",
+  "M3 3v18h18 M8 16v-4 M13 16V8 M18 16V5",
+  "M3 5h18v14H3z M3 6l9 7 9-7",
+  "M12 22c4-2 7-5 7-10V5l-7-3-7 3v7c0 5 3 8 7 10z M9 12l2 2 4-4",
+  "M3 6h18 M3 12h18 M3 18h18 M8 4v4 M16 10v4 M10 16v4",
+];
+function nav() {
+  $("nav").innerHTML = pages
+    .map((page, index) => {
+      const active = page === current;
+      return `<button class="${active ? "active" : ""}" ${active ? 'aria-current="page"' : ""} onclick="go(pages[${index}])"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${navIconPaths[index]}"/></svg><span>${page}</span></button>`;
+    })
+    .join("");
+}
+function title(t, s) {
+  return `<h1 tabindex="-1">${esc(t)}</h1><div class="muted">${s}</div>`;
+}
+const statusTone = {
+  Inquiry: "info",
+  "Quotation sent": "info",
+  "Follow up required": "warning",
+  Negotiation: "warning",
+  Confirmed: "success",
+  "Advance paid": "success",
+  "On trip": "travel",
+  Completed: "success",
+  Cancelled: "danger",
+  Lost: "danger",
+  Draft: "neutral",
+};
+function statusBadge(status) {
+  const tone = Object.hasOwn(statusTone, status)
+    ? statusTone[status]
+    : "neutral";
+  return `<span class="pill pill--${tone}">${esc(status)}</span>`;
+}
+function dateMarkup(value) {
+  return value
+    ? `<time datetime="${esc(value)}">${esc(value)}</time>`
+    : '<span aria-label="No date">—</span>';
+}
+function tripDateMarkup(record) {
+  const dates = tripDates(record);
+  return (
+    dateMarkup(dates.start) +
+    (dates.end && dates.end !== dates.start
+      ? `<small>To ${dateMarkup(dates.end)}</small>`
+      : "")
+  );
+}
+function table(rows = records) {
+  const followups = current === "Follow-ups";
+  const accounts = current === "Payments & Accounts";
+  const headings = [
+    "Reference",
+    "Customer",
+    "Type",
+    "Travel start",
+    "Pax",
+    "Total",
+    "Net paid",
+    "Balance",
+    ...(followups ? ["Next follow-up"] : []),
+    "Status",
+    "Action",
+  ];
+  const content =
+    rows
+      .map(
+        (record) => `<tr>
+    <td class="table-reference">${esc(record.reference)}</td>
+    <td class="table-customer"><strong>${esc(record.name)}</strong><small>${esc(record.phone)}</small></td>
+    <td class="table-type">${esc(record.type)}</td>
+    <td class="table-dates">${tripDateMarkup(record)}</td>
+    <td>${Number(record.adults || 0) + Number(record.kids || 0)}</td>
+    <td class="table-money">${money(paise(record.total))}</td>
+    <td class="table-money">${money(paise(record.paid))}</td>
+    <td class="table-money${accounts ? " table-balance" : ""}">${balanceText(balance(record))}</td>
+    ${followups ? `<td>${dateMarkup(dateOnly(record.follow))}</td>` : ""}
+    <td>${statusBadge(record.status)}</td><td>${bookingButton(record, "Open")}</td>
+  </tr>`,
+      )
+      .join("") ||
+    `<tr><td colspan="${headings.length}">No matching bookings</td></tr>`;
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Booking table"><table class="booking-table"><thead><tr>${headings.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${content}</tbody></table></div>`;
+}
+function accountSummary(rows) {
+  if (current !== "Payments & Accounts") return "";
+  const totals = rows.reduce(
+    (acc, record) => {
+      const due = balance(record);
+      acc.paid += paise(record.paid);
+      acc.due += Math.max(due, 0);
+      acc.credit += Math.max(-due, 0);
+      return acc;
+    },
+    { paid: 0, due: 0, credit: 0 },
+  );
+  return `<dl class="account-summary">${[
+    ["Net paid on listed bookings", totals.paid],
+    ["Amount due", totals.due],
+    ["Customer credit", totals.credit],
+  ]
+    .map(
+      ([label, value]) =>
+        `<div><dt>${label}</dt><dd>${money(value)}</dd></div>`,
+    )
+    .join("")}</dl>`;
+}
+function renderCustomers() {
+  const groups = new Map();
+  for (const record of records) {
+    const phone = String(record.phone || "").trim();
+    const key = phone ? "phone:" + phone : "booking:" + record.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(record);
+  }
+  const customers = [...groups.values()]
+    .map(
+      (bookings) => `<article class="panel customer-card">
+    <h2>${esc(bookings[0].name || "Unnamed customer")}</h2>
+    <p>${esc(bookings[0].phone)} · ${bookings.length} booking(s)</p>
+    <ul class="customer-bookings">${bookings
+      .map(
+        (record) => `<li><div>
+      <strong>${esc(record.reference)}</strong> · ${esc(record.type)}
+      <div class="muted">${tripDateMarkup(record)}</div>
+    </div>${bookingButton(record, "View booking")}</li>`,
+      )
+      .join("")}</ul></article>`,
+    )
+    .join("");
+  return (
+    title("Customers", "Customer directory and booking history") +
+    (customers
+      ? `<div class="customer-grid">${customers}</div>`
+      : '<p class="muted">No customer bookings.</p>')
+  );
+}
+function totals() {
+  return [
+    records.reduce((sum, record) => sum + paise(record.total), 0),
+    records.reduce((sum, record) => sum + paise(record.paid), 0),
+    records.reduce((sum, record) => sum + Math.max(0, balance(record)), 0),
+  ];
+}
+function upcomingDepartures() {
+  const date = today();
+  return scheduledTrips().filter((trip) => trip.start >= date);
+}
+function renderCalendar() {
+  const year = month.getUTCFullYear();
+  const monthNumber = month.getUTCMonth() + 1;
+  const datePrefix = year + "-" + String(monthNumber).padStart(2, "0") + "-";
+  const monthLabel = month.toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const monthTrips = scheduledTrips().filter((trip) =>
+    trip.start.startsWith(datePrefix),
+  );
+  const cells = Array.from(
+    { length: new Date(Date.UTC(year, monthNumber, 0)).getUTCDate() },
+    (_, index) => {
+      const day = index + 1;
+      const date = datePrefix + String(day).padStart(2, "0");
+      const trips = monthTrips.filter((trip) => trip.start === date);
+      const buttons = trips
+        .map(({ record }) => bookingButton(record, record.name))
+        .join("");
+      const marker = trips.length
+        ? '<span class="calendar-marker" aria-hidden="true">' +
+          trips.length +
+          "</span>"
+        : "";
+      return (
+        '<div class="day">' +
+        day +
+        '<div class="calendar-inline">' +
+        buttons +
+        "</div>" +
+        marker +
+        "</div>"
+      );
+    },
+  ).join("");
+  const list = monthTrips
+    .map(
+      ({ record, start }) =>
+        '<li><time datetime="' +
+        esc(start) +
+        '">' +
+        esc(start.slice(-2)) +
+        "</time>" +
+        bookingButton(record, record.name) +
+        "</li>",
+    )
+    .join("");
+  return (
+    title("Travel calendar", "Demo travel start dates") +
+    '<div class="panel"><div class="toolbar">' +
+    '<button class="btnx secondary" aria-label="Previous month" onclick="shift(-1)">‹</button>' +
+    "<h2>" +
+    monthLabel +
+    "</h2>" +
+    '<button class="btnx secondary" aria-label="Next month" onclick="shift(1)">›</button></div>' +
+    '<div class="calendar">' +
+    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+      .map((day) => "<strong>" + day + "</strong>")
+      .join("") +
+    "<div></div>".repeat(month.getUTCDay()) +
+    cells +
+    "</div>" +
+    '<div class="calendar-list"><h3>Departures this month</h3>' +
+    (list
+      ? "<ul>" + list + "</ul>"
+      : '<p class="muted">No departures this month.</p>') +
+    "</div></div>"
+  );
+}
+
+function bookingValueChart() {
+  const totalsByType = new Map(types.map((type) => [type, 0]));
+  for (const record of records)
+    totalsByType.set(
+      record.type,
+      totalsByType.get(record.type) + paise(record.total),
+    );
+  const max = Math.max(1, ...totalsByType.values());
+  return `<section class="panel"><h2>Booking value by type</h2><ul class="value-chart">
+  ${[...totalsByType]
+    .map(
+      ([
+        type,
+        value,
+      ]) => `<li><span>${esc(type)}</span><span class="value-track" aria-hidden="true">
+  <span class="value-bar" style="width:${Math.max(0, value / max) * 100}%"></span></span>
+  <strong class="chart-value">${money(value)}</strong></li>`,
+    )
+    .join("")}</ul></section>`;
+}
+function render() {
+  nav();
+  let [total, paid, outstanding] = totals(),
+    h = "";
+  if (current === "Dashboard") {
+    h =
+      title(
+        "Operations overview",
+        "Manage bookings, collections and upcoming travel.",
+      ) +
+      `<div class="tiles kpi-grid">${[
+        ["Total bookings", records.length],
+        ["New inquiries", records.filter((r) => r.status === "Inquiry").length],
+        [
+          "Confirmed",
+          records.filter((r) =>
+            ["Confirmed", "Advance paid"].includes(r.status),
+          ).length,
+        ],
+        ["Upcoming departures", upcomingDepartures().length],
+        ["Booking value", money(total)],
+        ["Net collections", money(paid)],
+        ["Outstanding", money(outstanding)],
+      ]
+        .map(
+          ([label, value]) =>
+            `<div class="tile${typeof value === "string" ? " kpi-money" : ""}">${label}<strong>${value}</strong></div>`,
+        )
+        .join(
+          "",
+        )}</div><div class="split">${bookingValueChart()}<section class="panel"><h2>Upcoming travel</h2>${
+        upcomingDepartures()
+          .map(
+            ({ record, start }) =>
+              `<p><strong>${esc(start)}</strong> · ${esc(record.name)}<br><span class="muted">${esc(record.type)}</span></p>`,
+          )
+          .join("") || '<p class="muted">No upcoming travel.</p>'
+      }</section></div><section class="panel"><h2>Recent bookings</h2>${table()}</section>`;
+  } else if (
+    current === "Bookings" ||
+    current === "Follow-ups" ||
+    current === "Payments & Accounts"
+  ) {
+    h =
+      title(current, "Search and manage demo booking records.") +
+      `<div class="toolbar"><input id="search" aria-label="Search bookings" placeholder="Name, reference or date" oninput="filter()"><span class="select-control"><select id="status" aria-label="Status filter" onchange="filter()"><option value="">All statuses</option>${[...statuses, "Draft"].map((s) => `<option>${s}</option>`).join("")}</select></span><span class="select-control"><select id="type" aria-label="Type filter" onchange="filter()"><option value="">All types</option>${types.map((s) => `<option>${s}</option>`).join("")}</select></span><button class="btnx secondary" onclick="exportCSV()">Export CSV</button></div><section class="panel" id="results">${accountSummary(subset())}${table(subset())}</section>`;
+  } else if (current === "Customers") {
+    h = renderCustomers();
+  } else if (current === "Calendar") {
+    h = renderCalendar();
+  } else if (current === "Reports") {
+    h =
+      title("Reports", "Calculated from local demo records") +
+      `<div class="tiles"><div class="tile">Booking value<strong>${money(total)}</strong></div><div class="tile">Collections<strong>${money(paid)}</strong></div><div class="tile">Outstanding<strong>${money(outstanding)}</strong></div></div><button class="btnx" onclick="exportCSV()">Export booking report</button>`;
+  } else if (current === "Settings") {
+    h =
+      title("Settings", "Prototype configuration") +
+      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><button class="btnx secondary" onclick="resetDemo()">Reset sample data</button></div>`;
+  } else {
+    h =
+      title(current, "Module layout preview") +
+      `<div class="panel"><h2>${current} workspace</h2><p class="muted">This module is reserved for the next implementation increment. No operational records or permissions are connected.</p></div>`;
+  }
+  $("view").innerHTML =
+    '<div class="notice">Prototype · Synthetic data only · No live messages, payments or server connection</div>' +
+    h;
+}
+function subset() {
+  return records.filter((record) =>
+    current === "Follow-ups"
+      ? !!record.follow
+      : current === "Payments & Accounts"
+        ? balance(record) !== 0
+        : true,
+  );
+}
+function visibleBookings() {
+  const query = $("search")?.value.trim().toLowerCase() || "";
+  const status = $("status")?.value || "";
+  const type = $("type")?.value || "";
+  return subset().filter(
+    (record) =>
+      [
+        record.name,
+        record.id,
+        record.reference,
+        record.phone,
+        tripDates(record).start,
+        tripDates(record).end,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(query) &&
+      (!status || record.status === status) &&
+      (!type || record.type === type),
+  );
+}
+function filter() {
+  const rows = visibleBookings();
+  $("results").innerHTML = accountSummary(rows) + table(rows);
+}
+function shift(amount) {
+  month.setUTCMonth(month.getUTCMonth() + amount);
+  render();
+  $("view")
+    .querySelector(
+      amount < 0
+        ? '[aria-label="Previous month"]'
+        : '[aria-label="Next month"]',
+    )
+    .focus();
+}
+function exportCSV() {
+  const keys = [
+    "id",
+    "reference",
+    "name",
+    "type",
+    "start",
+    "end",
+    "total",
+    "paid",
+    "status",
+  ];
+  if (current === "Follow-ups") keys.push("follow");
+  const rows = current === "Reports" ? records : visibleBookings();
+  const cell = (value) => {
+    const text = String(value ?? "").replace(/^(?:[\t\r\n]|\s*[=+@-])/, "'$&");
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const csv = [
+    keys.join(","),
+    ...rows.map((record) => {
+      const exportRow = { ...record, ...tripDates(record) };
+      return keys.map((key) => cell(exportRow[key])).join(",");
+    }),
+  ].join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "mdh-demo.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function resetDemo() {
+  if (confirm("Reset all demo changes?") && (await persist(() => seed, true))) {
+    render();
+    focusHeading();
+    toast("Sample data restored");
+  }
+}
+function field(k, label, type = "text", value = "", extra = "") {
+  return `<label>${label}<input name="${k}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+}
+function select(k, label, opts, v) {
+  return `<label>${label}<span class="select-control"><select name="${k}">${opts.map((o) => `<option value="${esc(o)}" ${o === v ? "selected" : ""}>${o ? esc(o) : "Select source"}</option>`).join("")}</select></span></label>`;
+}
+function section(t, body, id = "") {
+  return `<details open ${id ? 'id="' + id + '"' : ""}><summary>${t}</summary><div class="fields">${body}</div></details>`;
+}
+function edit(id) {
+  if (!canLeave()) return;
+  dirty = false;
+  current = "Bookings";
+  setNavigation(false);
+  nav();
+  $("crumb").textContent = "Booking editor";
+  let r = records.find((x) => x.id === id) || {
+    type: types[0],
+    adults: 2,
+    kids: 0,
+    status: "Inquiry",
+    total: 0,
+    paid: 0,
+  };
+  let f = (k, l, t = "text", e = "") => field(k, l, t, r[k], e);
+  $("view").innerHTML =
+    title(
+      id ? "Edit " + r.reference : "New booking",
+      r.status === "Draft" ? "Draft booking" : "Local demo booking",
+    ) +
+    `<form id="booking" class="panel" novalidate><p id="form-feedback" class="form-feedback" role="alert" tabindex="-1" hidden></p>${section("01 · Customer information", f("name", "Customer name", "text", "required") + f("phone", "Mobile", "tel", "required") + f("whatsapp", "WhatsApp", "tel") + f("email", "Email", "email") + f("country", "Country") + select("source", "Booking source", ["", "WhatsApp", "Website", "Phone", "Instagram", "TripAdvisor", "Walk-in", "Referral", "Other"], r.source) + f("consultant", "Consultant"))}${section("02 · Booking type and passengers", select("type", "Booking type", types, r.type) + f("adults", "Adults", "number", 'min="1" required') + f("kids", "Kids", "number", 'min="0" required') + f("ages", "Child ages (comma separated)"))}${serviceOptions()}${section("03 · Travel details", f("start", "Pickup / travel date", "date") + f("end", "Drop / end date", "date") + f("pickup", "Pickup location") + f("drop", "Drop location") + f("route", "Route notes"), "travel")}${section("04 · Cab and transport", select("vehicle", "Vehicle category", ["Unallocated", "Sedan", "Ertiga", "Innova", "Innova Crysta", "Tempo Traveller"], r.vehicle) + f("driver", "Driver") + f("km", "KM allowance", "number", 'min="0"') + f("cabCharge", "Cab charge (₹)", "number", 'min="0" max="9999999999.99" step="0.01"'), "cab")}${section("05 · Hotel and accommodation", f("hotel", "Hotel / property") + f("checkin", "Check-in", "date") + f("checkout", "Check-out", "date") + f("rooms", "Rooms", "number", 'min="1"') + f("meal", "Meal plan"), "hotel")}${section("06 · Activities", f("activity", "Activity / experience") + f("activitydate", "Event date and time", "datetime-local"), "activity")}${section("07 · Itinerary", `<label>Day-wise plan<textarea name="itinerary" rows="4">${esc(r.itinerary)}</textarea></label><label class="check-option"><input type="checkbox" name="itineraryPending" ${r.itineraryPending ? "checked" : ""}> Itinerary pending</label>`, "itinerary")}${section("08 · Pricing and payments", select("mode", "Pricing mode", ["Package", "Itemized"], r.mode) + f("total", "Customer booking amount (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + f("paid", "Demo net paid (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + '<div>Balance / credit<h2 id="balance"></h2></div>')}${section("09 · Status and follow-up", select("status", "Status", r.status === "Draft" ? ["Draft", ...statuses] : statuses, r.status) + f("follow", "Next follow-up", "date") + f("reason", "Cancellation / lost reason") + f("cancellationDate", "Cancellation date", "date"))}${section("10 · Reminders and communication", f("reminder", "Reminder date", "date") + "<p>Live WhatsApp and email are disabled in this prototype.</p>")}${section("11 · Notes", `<label>Customer requests<textarea name="notes">${esc(r.notes)}</textarea></label><label>Internal notes<textarea name="internal">${esc(r.internal)}</textarea></label>`)}<div class="toolbar"><button class="btnx" type="submit">Save booking</button><button class="btnx secondary" type="button" id="save-draft">Save draft</button><button class="btnx secondary" type="button" onclick="go('Bookings')">Cancel</button></div></form>`;
+  bindEditor(r, id);
+  focusHeading();
+}
+const serviceSections = {
+  travel: "Travel details",
+  cab: "Cab and transport",
+  hotel: "Hotel and accommodation",
+  activity: "Activities",
+  itinerary: "Itinerary",
+};
+const serviceDefaults = {
+  "Cab Only": ["travel", "cab"],
+  "Hotel Only": ["hotel"],
+  "Tour Package": ["travel", "cab", "hotel", "activity", "itinerary"],
+  "Full Kerala Package": ["travel", "cab", "hotel", "activity", "itinerary"],
+  "Activity / Experience": ["activity"],
+  "Custom Package": ["travel"],
+};
+const confirmationStatuses = [
+  "Confirmed",
+  "Advance paid",
+  "On trip",
+  "Completed",
+];
+const confirmationServices = {
+  "Cab Only": ["travel", "cab"],
+  "Hotel Only": ["hotel"],
+  "Activity / Experience": ["activity"],
+  "Tour Package": ["travel", "itinerary"],
+  "Full Kerala Package": ["travel", "itinerary"],
+};
+function requiredFields(form) {
+  const { type, status, itineraryPending } = form.elements;
+  const required = {
+    name: "Enter the customer name.",
+    phone: "Enter the customer mobile number.",
+    type: "Choose a booking type.",
+    adults: "Enter the adult count.",
+    kids: "Enter the child count (0 if none).",
+    total: "Enter the customer booking amount.",
+    paid: "Enter the demo amount paid (0 if none).",
+  };
+  if (confirmationStatuses.includes(status.value)) {
+    if (type.value === "Cab Only")
+      Object.assign(required, {
+        start: "Enter the pickup or service date.",
+        cabCharge: "Enter the cab charge.",
+      });
+    if (type.value === "Hotel Only")
+      Object.assign(required, {
+        hotel: "Enter the hotel or property.",
+        checkin: "Enter the check-in date.",
+        checkout: "Enter the check-out date.",
+      });
+    if (type.value === "Activity / Experience")
+      Object.assign(required, {
+        activity: "Enter the activity.",
+        activitydate: "Enter the event date and time.",
+      });
+    if (["Tour Package", "Full Kerala Package"].includes(type.value)) {
+      Object.assign(required, {
+        start: "Enter the travel start date.",
+        end: "Enter the travel end date.",
+      });
+      if (!itineraryPending.checked)
+        required.itinerary = "Enter the itinerary or mark it pending.";
+    }
+  }
+  if (["Cancelled", "Lost"].includes(status.value))
+    required.reason = "Enter the cancellation or lost booking reason.";
+  if (status.value === "Cancelled")
+    required.cancellationDate = "Enter the cancellation date.";
+  return required;
+}
+function updateRequirements(form) {
+  const { type, status, cancellationDate } = form.elements;
+  const neededServices = confirmationStatuses.includes(status.value)
+    ? confirmationServices[type.value] || []
+    : [];
+  const selected = selectedServices(form);
+  if (neededServices.some((key) => !selected.includes(key)))
+    showServices(form, [...selected, ...neededServices]);
+  for (const control of form.querySelectorAll("[data-service]")) {
+    control.disabled = neededServices.includes(control.dataset.service);
+  }
+  cancellationDate.closest("label").hidden = status.value !== "Cancelled";
+  const required = requiredFields(form);
+  for (const control of form.querySelectorAll("[name]")) {
+    const label = control.closest("label");
+    let marker = label.querySelector(".required-mark");
+    if (!marker) {
+      marker = document.createElement("span");
+      marker.className = "required-mark";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = " *";
+      const group = control.closest(".select-control") || control;
+      group.before(marker);
+    }
+    control.required = Object.hasOwn(required, control.name);
+    marker.hidden = !control.required;
+  }
+}
+function serviceOptions() {
+  const options = Object.entries(serviceSections).map(
+    ([key, label]) =>
+      '<label><input type="checkbox" data-service="' +
+      key +
+      '"> ' +
+      esc(label) +
+      "</label>",
+  );
+  return (
+    '<fieldset class="service-options"><legend>Service sections</legend>' +
+    options.join("") +
+    '</fieldset><p id="booking-type-note" class="form-feedback" role="status" hidden></p>'
+  );
+}
+function selectedServices(form) {
+  return [...form.querySelectorAll("[data-service]:checked")].map(
+    (input) => input.dataset.service,
+  );
+}
+function showServices(form, selected) {
+  for (const input of form.querySelectorAll("[data-service]")) {
+    const section = $(input.dataset.service);
+    const visible = selected.includes(input.dataset.service);
+    input.checked = visible;
+    if (visible && section.hidden) section.open = true;
+    section.hidden = !visible;
+  }
+}
+function containsData(section) {
+  return [...section.querySelectorAll("[name]")].some((input) =>
+    input.type === "checkbox"
+      ? input.checked
+      : input.value.trim() && input.value !== "Unallocated",
+  );
+}
+function serviceNotice(message) {
+  $("booking-type-note").textContent = message;
+  $("booking-type-note").hidden = !message;
+}
+function bindEditor(record, id) {
+  const form = $("booking");
+  const type = form.elements.type;
+  showServices(
+    form,
+    Array.isArray(record.services)
+      ? record.services
+      : serviceDefaults[type.value],
+  );
+  updateRequirements(form);
+  type.addEventListener("change", () => {
+    const next = serviceDefaults[type.value];
+    const retained = selectedServices(form).some(
+      (key) => !next.includes(key) && containsData($(key)),
+    );
+    showServices(form, next);
+    updateRequirements(form);
+    clearValidation(form);
+    serviceNotice(
+      retained
+        ? "Some sections are hidden for this booking type. Their entries are kept and available under Service sections."
+        : "",
+    );
+  });
+  form.addEventListener("change", (event) => {
+    const { name } = event.target;
+    if (["status", "itineraryPending"].includes(name)) {
+      updateRequirements(form);
+      clearValidation(form);
+    }
+    const key = event.target.dataset.service;
+    if (key) {
+      showServices(form, selectedServices(form));
+      updateRequirements(form);
+      clearValidation(form);
+      serviceNotice(
+        !event.target.checked && containsData($(key))
+          ? "Entries in the hidden section are kept."
+          : "",
+      );
+    }
+  });
+  form.addEventListener("input", (event) => {
+    dirty = true;
+    clearFieldError(event.target);
+    if (["total", "paid"].includes(event.target.name)) calc(form);
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    save(form, id, false);
+  });
+  $("save-draft").addEventListener("click", () => save(form, id, true));
+  calc(form);
+}
+function calc(form) {
+  $("balance").textContent = balanceText(
+    paise(form.elements.total.value) - paise(form.elements.paid.value),
+  );
+}
+function feedback(message) {
+  const element = $("form-feedback");
+  element.textContent = message;
+  element.hidden = !message;
+}
+function clearFieldError(control) {
+  if (control.getAttribute("aria-invalid") !== "true") return;
+  $(control.getAttribute("aria-describedby"))?.remove();
+  control.removeAttribute("aria-invalid");
+  control.removeAttribute("aria-describedby");
+  if (!$("booking").querySelector('[aria-invalid="true"]')) feedback("");
+}
+function clearValidation(form) {
+  for (const control of form.querySelectorAll('[aria-invalid="true"]'))
+    clearFieldError(control);
+  feedback("");
+}
+function validation(form, record) {
+  const errors = new Map();
+  const flag = (key, message) => {
+    if (!errors.has(key)) errors.set(key, message);
+  };
+  const required = requiredFields(form);
+  for (const field of form.querySelectorAll("[name]")) {
+    if (field.closest("[hidden]")) continue;
+    if (
+      Object.hasOwn(required, field.name) &&
+      !record[field.name] &&
+      !field.validity.badInput
+    ) {
+      flag(field.name, required[field.name]);
+    } else if (!field.validity.valid) {
+      flag(field.name, field.validationMessage);
+    }
+  }
+  if (record.status === "Draft")
+    flag("status", "Choose a booking status to finish this draft.");
+  if (
+    record.start &&
+    record.end &&
+    record.end < record.start &&
+    record.services.includes("travel")
+  ) {
+    flag("end", "The end date cannot precede the start date.");
+  }
+  if (
+    record.checkin &&
+    record.checkout &&
+    record.checkout <= record.checkin &&
+    record.services.includes("hotel")
+  ) {
+    flag("checkout", "Check-out must be after check-in.");
+  }
+  if (!errors.size) return true;
+  feedback("Review the highlighted fields.");
+  for (const [key, message] of errors) {
+    const field = form.elements.namedItem(key);
+    const error = document.createElement("span");
+    error.className = "field-error";
+    error.id = "error-" + key;
+    error.textContent = message;
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", error.id);
+    (field.closest(".select-control") || field).after(error);
+    const section = field.closest("details");
+    if (section) section.open = true;
+  }
+  form.querySelector('[aria-invalid="true"]').focus();
+  return false;
+}
+function newDemoId() {
+  if (crypto.randomUUID) return "DEMO-" + crypto.randomUUID();
+  // The LAN HTTP origin can use getRandomValues but cannot use randomUUID.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return "DEMO-" + [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+async function save(form, id, draft) {
+  if (form.dataset.saving) return;
+  clearValidation(form);
+  const record = Object.fromEntries(
+    [...new FormData(form)].map(([key, value]) => [key, value.trim()]),
+  );
+  record.services = selectedServices(form);
+  record.itineraryPending = form.elements.itineraryPending.checked;
+  if (!draft && !validation(form, record)) return;
+  const invalidNumber = [...form.querySelectorAll('input[type="number"]')].find(
+    (field) => !field.closest("[hidden]") && field.validity.badInput,
+  );
+  if (invalidNumber) {
+    const section = invalidNumber.closest("details");
+    if (section && !section.hidden) section.open = true;
+    feedback("Correct the invalid number before saving.");
+    (section?.hidden ? $("form-feedback") : invalidNumber).focus();
+    return;
+  }
+  record.id = id || newDemoId();
+  record.total = paise(record.total) / 100;
+  record.paid = paise(record.paid) / 100;
+  record.adults = Number(record.adults || 0);
+  record.kids = Number(record.kids || 0);
+  if (draft) record.status = "Draft";
+  const original = id && records.find((saved) => saved.id === id);
+  form.dataset.saving = "true";
+  const saved = await persist((latest) => {
+    if (!id) return [...latest, record];
+    const current = latest.find((row) => row.id === id);
+    if (!current || JSON.stringify(current) !== JSON.stringify(original)) {
+      const error = new Error(
+        "This booking changed in another tab. Your edits are still open. Review the latest booking before saving again.",
+      );
+      error.name = "RecordConflict";
+      throw error;
+    }
+    return latest.map((row) =>
+      row.id === id ? { ...row, ...record, reference: row.reference } : row,
+    );
+  });
+  delete form.dataset.saving;
+  if (!saved) {
+    feedback("Changes are still open. Demo data was not saved.");
+    $("form-feedback").focus();
+    return;
+  }
+  dirty = false;
+  go("Bookings");
+  toast(draft ? "Demo draft saved" : "Demo booking saved");
+}
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+render();

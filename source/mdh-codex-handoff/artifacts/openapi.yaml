@@ -1,0 +1,315 @@
+openapi: 3.1.0
+info:
+  title: Munnar Dreams Holidays API
+  version: 1.0.0
+  description: Starter API contract for the MDH internal booking and operations system.
+servers:
+  - url: /api/v1
+security:
+  - sessionCookie: []
+paths:
+  /auth/login:
+    post:
+      security: []
+      summary: Authenticate staff user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 1 }
+      responses:
+        '200': { description: Login successful }
+        '401': { description: Invalid credentials }
+        '422': { description: Validation error }
+  /auth/logout:
+    post:
+      summary: End current session
+      responses:
+        '204': { description: Logged out }
+        '401': { description: Not authenticated }
+  /auth/me:
+    get:
+      summary: Return current user and permissions
+      responses:
+        '200': { description: Current user }
+        '401': { description: Not authenticated }
+  /dashboard/summary:
+    get:
+      summary: Dashboard KPIs and upcoming alerts
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Dashboard summary }
+  /customers:
+    get:
+      summary: Search and list customers
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: per_page
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200': { description: Paginated customers }
+    post:
+      summary: Create customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerInput' }
+      responses:
+        '201': { description: Customer created }
+        '422': { description: Validation error }
+  /bookings:
+    get:
+      summary: Booking register search
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, description: Booking code, name, phone or email search }
+        - in: query
+          name: booking_status
+          schema: { type: string }
+        - in: query
+          name: booking_type
+          schema: { type: string }
+        - in: query
+          name: pickup_from
+          schema: { type: string, format: date }
+        - in: query
+          name: pickup_to
+          schema: { type: string, format: date }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200': { description: Paginated bookings }
+    post:
+      summary: Create booking or draft; server assigns booking code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingCreate' }
+      responses:
+        '201': { description: Booking created }
+        '409': { description: Duplicate/idempotency conflict }
+        '422': { description: Validation error }
+  /bookings/{bookingId}:
+    parameters:
+      - $ref: '#/components/parameters/BookingId'
+    get:
+      summary: Get booking and related data
+      responses:
+        '200': { description: Booking detail }
+        '404': { description: Booking not found }
+    patch:
+      summary: Update booking header or permitted fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { description: Booking updated }
+        '409': { description: Version or status conflict }
+        '422': { description: Validation error }
+  /bookings/{bookingId}/payments:
+    parameters:
+      - $ref: '#/components/parameters/BookingId'
+    get:
+      summary: List payment ledger
+      responses:
+        '200': { description: Payment ledger }
+    post:
+      summary: Record receipt or refund
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_kind, amount, payment_method, payment_date]
+              properties:
+                payment_kind: { type: string, enum: [receipt, refund] }
+                amount: { type: string, pattern: '^\\d+(\\.\\d{1,2})?$' }
+                payment_method: { type: string }
+                payment_date: { type: string, format: date-time }
+                reference_number: { type: string }
+                notes: { type: string }
+                idempotency_key: { type: string }
+      responses:
+        '201': { description: Payment recorded }
+        '409': { description: Duplicate payment request }
+        '422': { description: Validation error }
+  /calendar/events:
+    get:
+      summary: List events in a date range
+      parameters:
+        - in: query
+          name: from
+          required: true
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          required: true
+          schema: { type: string, format: date-time }
+        - in: query
+          name: event_type
+          schema: { type: string }
+        - in: query
+          name: assigned_user_id
+          schema: { type: integer }
+      responses:
+        '200': { description: Calendar events }
+    post:
+      summary: Create custom calendar event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_type, title, starts_at]
+              properties:
+                event_type: { type: string }
+                title: { type: string }
+                description: { type: string }
+                starts_at: { type: string, format: date-time }
+                ends_at: { type: string, format: date-time }
+                assigned_user_id: { type: integer }
+                booking_id: { type: integer }
+      responses:
+        '201': { description: Event created }
+        '422': { description: Validation error }
+  /calendar/reminders:
+    get:
+      summary: List current user's reminders
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, due, completed, snoozed, failed] }
+      responses:
+        '200': { description: Reminder list }
+  /communications/whatsapp-link:
+    post:
+      summary: Prepare a Click-to-Chat URL; this does not send the message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [booking_id, recipient, template_key]
+              properties:
+                booking_id: { type: integer }
+                recipient: { type: string }
+                template_key: { type: string }
+                edited_body: { type: string }
+      responses:
+        '200': { description: Encoded Click-to-Chat URL and prepared log reference }
+        '422': { description: Invalid or unnormalized recipient }
+  /communications/email-preview:
+    post:
+      summary: Render an email preview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [booking_id, recipient, template_key]
+              properties:
+                booking_id: { type: integer }
+                recipient: { type: string, format: email }
+                template_key: { type: string }
+                edited_subject: { type: string }
+                edited_body: { type: string }
+      responses:
+        '200': { description: Email preview }
+  /communications/email-send:
+    post:
+      summary: Send a previewed email via SMTP after explicit staff confirmation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [booking_id, recipient, subject, body]
+              properties:
+                booking_id: { type: integer }
+                recipient: { type: string, format: email }
+                subject: { type: string }
+                body: { type: string }
+      responses:
+        '202': { description: Accepted by configured SMTP server and logged }
+        '502': { description: SMTP send failed }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: MDHSESSID
+  parameters:
+    BookingId:
+      in: path
+      name: bookingId
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    CustomerInput:
+      type: object
+      required: [name, mobile_raw]
+      properties:
+        name: { type: string, maxLength: 180 }
+        mobile_raw: { type: string, maxLength: 40 }
+        whatsapp_raw: { type: string, maxLength: 40 }
+        email: { type: string, format: email }
+        country: { type: string, maxLength: 100 }
+    BookingCreate:
+      type: object
+      required: [customer, booking]
+      properties:
+        customer: { $ref: '#/components/schemas/CustomerInput' }
+        booking:
+          type: object
+          required: [booking_type, adults, children, pricing_mode]
+          properties:
+            booking_type:
+              type: string
+              enum: [cab_only, hotel_only, tour_package, full_kerala_package, activity_experience, custom_package]
+            booking_status: { type: string, default: inquiry }
+            adults: { type: integer, minimum: 0 }
+            children: { type: integer, minimum: 0 }
+            child_ages: { type: array, items: { type: integer, minimum: 0, maximum: 17 } }
+            pricing_mode: { type: string, enum: [package, itemized] }
+            pickup_at: { type: string, format: date-time }
+            pickup_location: { type: string }
+            drop_at: { type: string, format: date-time }
+            drop_location: { type: string }
+        charges:
+          type: array
+          items:
+            type: object
+            required: [charge_type, description, quantity, unit_price]
+            properties:
+              charge_type: { type: string }
+              description: { type: string }
+              quantity: { type: string }
+              unit_price: { type: string }

@@ -1,0 +1,29 @@
+Module,Feature,Priority,Milestone,Notes
+Authentication,Login and logout,P0,1,Secure PHP sessions
+Authorization,Role-based access control,P0,1,Enforce on backend
+Customers,Customer CRUD and duplicate suggestions,P0,2,Match normalized mobile/email
+Bookings,Six dynamic booking types,P0,2,Cab Only Hotel Only Tour Package Full Kerala Package Activity Custom
+Bookings,Booking ID MDH-YYYY-0001,P0,2,Annual locked sequence
+Bookings,Search edit status history,P0,2,Paginated register
+Pricing,Package and itemized pricing,P0,3,No double counting
+Payments,Multiple receipts and refunds,P0,3,Append-only ledger
+Expenses,Internal booking expenses,P1,3,Separate from customer charges
+Calendar,Month week day agenda,P0,4,Internal only
+Reminders,In-app reminders and cron worker,P0,4,No Google Calendar API
+Follow-ups,Follow-up tasks and overdue alerts,P0,4,Linked to calendar events
+WhatsApp,Prefilled Click-to-Chat,P0,5,Manual Send in WhatsApp
+Email,Preview and SMTP send,P0,5,Log success/failure
+Fleet,Vehicle and driver catalogue,P1,6,Editable categories
+Assignments,Vehicle and driver allocation,P1,6,Overlap protection
+Hotels,Hotel and room catalogue,P1,6,Multiple allocations per booking
+Itinerary,Day-wise itinerary,P1,6,Reorder days and stops
+Activities,Activity catalogue and allocations,P1,6,Per-person pricing as charges
+Documents,Quotation and confirmation PDFs,P1,7,Dompdf
+Documents,Itinerary and payment receipt PDFs,P1,7,Customer-facing data only
+Operations,Driver trip sheet PDF,P1,7,Internal only
+Reports,Bookings collections outstanding expenses,P1,7,Reconcile with database
+Reports,Profitability,P2,7,Show incomplete-cost warning
+Deployment,Backups restore security review,P0,8,Release gate
+Future,Google Calendar API,P3,Future,Not in first release
+Future,WhatsApp Business API,P3,Future,Requires separate approval
+Future,Customer portal driver app GPS,P3,Future,Not in first release

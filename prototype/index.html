@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>MDH Operations | Prototype</title>
+    <link href="assets/bootstrap-5.3.3.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/prototype.css" />
+  </head>
+  <body>
+    <aside id="side">
+      <h2>MDH<span style="color: #a6d4b7">.</span></h2>
+      <small>MUNNAR DREAMS HOLIDAYS</small>
+      <nav id="nav" aria-label="Main navigation"></nav>
+    </aside>
+    <div id="nav-backdrop" hidden></div>
+    <main>
+      <header>
+        <div>
+          <button
+            class="btnx secondary mobile"
+            id="nav-toggle"
+            type="button"
+            aria-controls="side"
+            aria-expanded="false"
+            aria-label="Open navigation"
+          >
+            ☰
+          </button>
+          <strong id="crumb">Dashboard</strong>
+        </div>
+        <div>
+          <span class="muted workspace-label">Demo workspace</span
+          ><button class="btnx" onclick="edit()">+ New booking</button>
+        </div>
+      </header>
+      <div id="storage-warning" role="alert" hidden></div>
+      <div class="content" id="view"></div>
+    </main>
+    <div id="toast" role="status"></div>
+    <script src="assets/prototype.js"></script>
+  </body>
+</html>
