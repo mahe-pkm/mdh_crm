@@ -66,3 +66,15 @@
 Driver licence status uses the business date. Driver filtering reflects its operational states. Prior estimate history stays in the internal editor.
 
 Use selective migration from [MDH_Itinerary](https://github.com/mahe-pkm/MDH_Itinerary) at `d0b5aa02bab8cb724009b66a48ee5e1fe81976e6`. Reuse the 71 owner-identified sightseeing records, migrate destination and direction selection into the CRM booking editor, adapt the branded customer itinerary, and develop reusable package and activity management. CRM remains authoritative for customers, bookings and finance. Keep HTML, Bootstrap, vanilla JavaScript, PHP and MySQL. React, Tailwind and Vite are outside the approved architecture. Exclude hardcoded banking data, tax percentages, cancellation policies and unverified claims.
+
+## Phase 01F-B3 implementation
+
+- Keep imported source descriptions unreviewed. Customer preview uses the saved stop names and authorized, escaped booking fields.
+- Package templates explicitly copy days/stops into an empty itinerary and retain their source version. Prices, reservations, charges and payments remain governed by existing CRM workflows.
+- Use the pinned branding locally with synthetic data. Verified attraction copy, commercial policies, asset publication, authenticated data and delivery require separate approval.
+
+## Phase 01F-B3 closure
+
+- Render saved booking terms and applicable historical package terms only. Suppress blank and duplicate lines, keep private fields separate, and never re-read catalogue terms for historical previews.
+- Keep Escape scoped to the branded preview so navigation and other controls keep their own keyboard behaviour.
+- Phase 01F-B4 should derive operational calendar views from booking and allocation data. Reminder deadlines, routing, escalation and authorization still require decisions.

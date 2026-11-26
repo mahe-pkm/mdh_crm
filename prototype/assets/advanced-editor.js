@@ -298,7 +298,7 @@ const MDHAdvanced = (() => {
       })
       .join(
         "",
-      )}</div>${key === "hotel" ? '<p class="muted advanced-computed" data-nights></p><p data-hotel-snapshot role="status" hidden></p>' + MDHHotels.allocationMarkup(row) : ""}${key === "cab" ? MDHTransport.allocationMarkup() : ""}${key === "charges" ? '<p class="muted advanced-computed" data-line-total></p>' : ""}${key === "itinerary" ? `<div class="advanced-stops">${row.stops.map((s, i) => rowMarkup("stop", s, i, row.id)).join("")}</div>${buttons("add-stop", "+ Add stop")}` : ""}</article>`;
+      )}</div>${key === "activity" ? MDHPackages.activityPicker(row) : ""}${key === "itinerary" ? MDHPackages.placePicker(row) : ""}${key === "hotel" ? '<p class="muted advanced-computed" data-nights></p><p data-hotel-snapshot role="status" hidden></p>' + MDHHotels.allocationMarkup(row) : ""}${key === "cab" ? MDHTransport.allocationMarkup() : ""}${key === "charges" ? '<p class="muted advanced-computed" data-line-total></p>' : ""}${key === "itinerary" ? `<div class="advanced-stops">${row.stops.map((s, i) => rowMarkup("stop", s, i, row.id)).join("")}</div>${buttons("add-stop", "+ Add stop")}` : ""}</article>`;
   }
   function renderList(key) {
     const target = form.querySelector(`[data-advanced-list="${key}"]`);
@@ -713,6 +713,11 @@ const MDHAdvanced = (() => {
           ? "Add days and ordered stops, or retain the existing text itinerary."
           : "Add, reorder or remove entries. Availability is not verified.",
       );
+      if (key === "itinerary")
+        sectionEl.insertAdjacentHTML(
+          "beforeend",
+          MDHPackages.packagePicker(state.packageSnapshot),
+        );
       sectionEl.append(block);
       renderList(key);
     }
@@ -818,6 +823,10 @@ const MDHAdvanced = (() => {
   function onInput(event) {
     const el = event.target;
     clearErrors();
+    if (el.dataset.placeFilter) {
+      MDHPackages.filterPicker(el.closest("[data-place-picker]"));
+      return;
+    }
     if (el.dataset.hotelSelect) {
       if (el.tagName === "SELECT" && event.type !== "change") return;
       const { row, container } = getRow(el);
@@ -840,6 +849,21 @@ const MDHAdvanced = (() => {
       const { row, key, container } = getRow(el);
       const previousService = key === "charges" ? chargeService(row) : "";
       row[el.dataset.advancedField] = el.value;
+      if (
+        key === "stop" &&
+        el.dataset.advancedField === "name" &&
+        row.placeSnapshot &&
+        row.name !== row.placeSnapshot.name
+      )
+        row.placeId = "";
+      if (
+        key === "activity" &&
+        ["name", "location"].includes(el.dataset.advancedField) &&
+        row.activitySnapshot &&
+        (row.name !== row.activitySnapshot.name ||
+          row.location !== row.activitySnapshot.location)
+      )
+        row.activityId = "";
       if (key === "hotel") {
         MDHHotels.syncCatalogueLink(row);
         if (
@@ -955,6 +979,123 @@ const MDHAdvanced = (() => {
   function onClick(event) {
     const btn = event.target.closest("button");
     if (!btn) return;
+    if (btn.dataset.packageBook) {
+      const action = btn.dataset.packageBook;
+      const panel = btn.closest(
+        "[data-package-controls], [data-place-picker], [data-activity-picker]",
+      );
+      const message = panel.querySelector("[data-package-message]");
+      const db = MDHPackages.read();
+      if (action === "apply") {
+        if (!selectedServices(form).includes("itinerary")) {
+          message.textContent = "Enable itinerary service first.";
+          return;
+        }
+        const choice = db.packages.find(
+          (x) => x.id === panel.querySelector("select").value && !x.archived,
+        );
+        if (!choice) {
+          message.textContent = "Select an active package.";
+          return;
+        }
+        if (state.itinerary.length || form.elements.itinerary.value.trim()) {
+          message.textContent =
+            "Existing itinerary preserved. Clear it explicitly before applying a template.";
+          return;
+        }
+        const start = form.elements.start.value,
+          end = form.elements.end.value;
+        const result = MDHPackages.materialize(
+          choice,
+          start,
+          end,
+          () => id(),
+          db,
+        );
+        if (!result.ok) {
+          message.textContent = result.error;
+          return;
+        }
+        state.itinerary = result.days;
+        if (state.packageSnapshot)
+          state.packageSnapshotHistory = [
+            ...(Array.isArray(state.packageSnapshotHistory)
+              ? state.packageSnapshotHistory
+              : []),
+            clone(state.packageSnapshot),
+          ];
+        state.packageSnapshot = result.snapshot;
+        dirty = true;
+        renderList("itinerary");
+        updateRequirements(form);
+        message.textContent =
+          "Template copied. No allocations or charges were created. Save booking to keep it.";
+        panel.querySelector("[data-package-current]").textContent =
+          choice.name + " · version " + choice.version;
+      } else if (action === "place") {
+        const { row } = getRow(btn);
+        const choice = MDHPackages.activePlaces(db).find(
+          (x) => x.id === panel.querySelector("[data-place-choice]").value,
+        );
+        if (!choice) {
+          message.textContent = "Select an active sightseeing place.";
+          return;
+        }
+        if (row.stops.some((s) => s.placeId === choice.id)) {
+          message.textContent =
+            "This place is already on this day. Add a manual stop for an intentional repeat.";
+          return;
+        }
+        const stop = {
+          ...make("stop"),
+          name: choice.name,
+          placeId: choice.id,
+          placeSnapshot: MDHPackages.placeSnapshot(choice),
+        };
+        row.stops.push(stop);
+        dirty = true;
+        renderList("itinerary");
+        updateRequirements(form);
+        nestedControl(stop, "name")?.focus();
+      } else if (action === "activity") {
+        const { row, container } = getRow(btn);
+        const choice = db.activities.find(
+          (x) => x.id === panel.querySelector("select").value && !x.archived,
+        );
+        if (!choice) {
+          message.textContent = "Select an active activity.";
+          return;
+        }
+        if (
+          (row.name || row.location) &&
+          !confirm(
+            "Replace only the activity name and location? Other fields and charges remain unchanged.",
+          )
+        )
+          return;
+        if (
+          state.charges.some(
+            (c) => chargeService(c) === "activity" && c.allocationId === row.id,
+          )
+        ) {
+          message.textContent =
+            "This allocation has a linked charge. Add a new activity or unlink the charge explicitly first.";
+          return;
+        }
+        row.name = choice.name;
+        row.location = choice.location;
+        row.activityId = choice.id;
+        row.activitySnapshot = MDHPackages.activitySnapshot(choice);
+        for (const k of ["name", "location"])
+          container.querySelector(`[data-advanced-field="${k}"]`).value =
+            row[k];
+        dirty = true;
+        refresh();
+        updateRequirements(form);
+        message.textContent = "Activity copied. No customer charge created.";
+      }
+      return;
+    }
     if (btn.dataset.transportBook) {
       const { row, container } = getRow(btn);
       const warnings = MDHTransport.issues(

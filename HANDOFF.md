@@ -1,3 +1,3 @@
-# MDH Phase 01F-B2 closure handoff
+# MDH Phase 01F-B3 closure handoff
 
-Read reports/PHASE-01FB2-CLOSURE-REPORT.md and GPT-START-HERE.md in the verified Phase 01F-B3 ZIP. The package contains the committed CRM prototype and itinerary, pricing and catalogue specifications. The separate pinned MDH_Itinerary input is managed by the owner. Agent Relay ownership is NONE. Phase 01F-B3 awaits authorization.
+The approved itinerary phase is closed. Start with reports/PHASE-01FB3-CLOSURE-REPORT.md and GPT-START-HERE.md in the verified Phase 01F-B4 source handoff. Reuse the existing saved booking, allocations, date/status helpers, calendar and summaries. Separate-device LAN verification is deferred. Agent Relay ownership is NONE. The next phase requires owner approval.

@@ -1,3 +1,3 @@
-# MDH-01FB2-CLOSURE
+# MDH-01FB3-CLOSURE
 
-The transport baseline and verified itinerary migration source handoff are complete. See reports/PHASE-01FB2-CLOSURE-REPORT.md. Both previews remain running. Agent Relay write ownership is NONE. Await owner review.
+The Phase 01F-B3 closure and verified operations calendar source handoff are complete. Keep localhost running. See reports/PHASE-01FB3-CLOSURE-REPORT.md. Agent Relay ownership is NONE. Await owner review of the handoff.

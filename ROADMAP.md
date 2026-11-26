@@ -62,3 +62,11 @@ Transport master and booking allocation acceptance passed in the synthetic local
 Independent transport QA is accepted and its three follow-ups passed. Review the Phase 01F-B3 source handoff before authorizing implementation.
 
 Use selective migration from [MDH_Itinerary](https://github.com/mahe-pkm/MDH_Itinerary) at `d0b5aa02bab8cb724009b66a48ee5e1fe81976e6`. Reuse the 71 owner-identified sightseeing records, migrate destination and direction selection into the CRM booking editor, adapt the branded customer itinerary, and develop reusable package and activity management. CRM remains authoritative for customers, bookings and finance. Keep HTML, Bootstrap, vanilla JavaScript, PHP and MySQL. React, Tailwind and Vite are outside the approved architecture. Exclude hardcoded banking data, tax percentages, cancellation policies and unverified claims.
+
+## Phase 01F-B3 checkpoint
+
+The itinerary migration passed local browser acceptance and awaits owner review and independent QA. Restore approved LAN access for the workstation's current network before physical device checks. Later work requires separate authorization.
+
+## Phase 01F-B3 closure and Phase 01F-B4 direction
+
+The itinerary baseline passed both focused corrections. Review the Phase 01F-B4 operations calendar source handoff before authorizing a candidate. Derive operational views from booking and allocation sources. Separate-device LAN verification remains deferred.

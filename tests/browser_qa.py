@@ -289,6 +289,8 @@ def module_case(page):
     nav(page,"Vehicles")
     expect(page.locator(".transport-cards")).to_contain_text("Trial Sedan")
     nav(page,"Packages")
+    expect(page.get_by_role("button",name="Add package")).to_be_visible()
+    nav(page,"Message Templates")
     expect(page.get_by_text("Module layout preview")).to_be_visible()
     nav(page,"Settings")
     def setname():

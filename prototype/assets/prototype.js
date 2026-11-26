@@ -731,6 +731,14 @@ function render() {
     h =
       title(current, "Transport master — demo") +
       MDHTransport.render(current, records);
+  } else if (
+    ["Packages", "Activities / Experiences", "Itineraries"].includes(current)
+  ) {
+    h =
+      title(
+        current,
+        "Reusable catalogue and saved itinerary previews — local demo",
+      ) + MDHPackages.render(current, records);
   } else if (current === "Hotels") {
     h =
       title("Hotels", "Hotel master and B2B rate management — demo") +
@@ -742,7 +750,7 @@ function render() {
   } else if (current === "Settings") {
     h =
       title("Settings", "Prototype configuration") +
-      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings. The hotel catalogue and rates are kept. The transport catalogue is also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
+      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
   } else {
     h =
       title(current, "Module layout preview") +
@@ -1272,4 +1280,5 @@ window.addEventListener("beforeunload", (e) => {
 MDHCRM.bind();
 MDHHotels.bind();
 MDHTransport.bind();
+MDHPackages.bind();
 render();

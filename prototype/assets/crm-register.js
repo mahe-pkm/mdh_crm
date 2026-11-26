@@ -611,6 +611,7 @@ const MDHCRM = (() => {
       '<div class="toolbar">' +
       backButton() +
       bookingButton(r, "Edit booking") +
+      MDHPackages.previewButton(r) +
       actionButton("customer", key, "Customer profile") +
       statusBadge(r.status) +
       "</div>" +

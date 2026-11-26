@@ -63,3 +63,13 @@
 
 - Corrected driver filters, added licence status and exposed prior transport estimates in the internal allocation editor.
 - Verified local closure and prepared the selective itinerary migration source handoff.
+
+## 26 November 2026 — Phase 01F-B3
+
+- Integrated the pinned sightseeing catalogue, synthetic package/activity lifecycle, template copy and branded saved itinerary preview.
+- Verified original assets, historical data, financial and privacy boundaries, responsive layouts and prior modules. Localhost remains available. Direct LAN restoration is pending.
+
+## 26 November 2026 — Phase 01F-B3 closure
+
+- Rendered saved itinerary inclusions and exclusions with historical snapshot and active allocation checks.
+- Added Escape and focus restoration to the branded preview. Verified both corrections and prepared the operations calendar handoff.

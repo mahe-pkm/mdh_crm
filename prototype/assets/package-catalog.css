@@ -1,0 +1,183 @@
+.pkg-grid,
+.pkg-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.pkg-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pkg-card p {
+  margin: 6px 0;
+}
+.pkg-picker,
+.pkg-day {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--mdh-border);
+  border-radius: 8px;
+  background: #fff;
+}
+.pkg-picker summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.pkg-picker label,
+.pkg-day label,
+#pkg-master-form label {
+  display: block;
+  margin: 8px 0;
+  min-width: 0;
+}
+.pkg-picker select,
+.pkg-day select,
+.pkg-grid input,
+.pkg-grid select,
+#pkg-master-form input:not([type="checkbox"]),
+#pkg-master-form textarea {
+  width: 100%;
+  max-width: 100%;
+}
+.pkg-picker .btnx,
+.pkg-day .btnx {
+  margin-top: 8px;
+}
+.pkg-day legend {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.pkg-document {
+  max-width: 880px;
+  margin: 16px auto;
+  background: white;
+  color: #111827;
+  overflow: hidden;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.pkg-doc-hero {
+  display: block;
+  padding: 32px;
+  background:
+    linear-gradient(180deg, #fffffff5, #ffffff75),
+    url("itinerary-brand/hero_bg.png") center/cover;
+  min-height: 290px;
+}
+.pkg-doc-hero img {
+  max-width: 145px;
+  height: auto;
+  margin-bottom: 38px;
+}
+.pkg-doc-hero h2 {
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  font-weight: 750;
+  color: #174d37;
+}
+.pkg-doc-content {
+  padding: clamp(16px, 4vw, 46px);
+}
+.pkg-doc-content section {
+  margin: 0 0 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.pkg-doc-content h3 {
+  color: #146f9c;
+  font-size: 1.4rem;
+  border-bottom: 3px solid #60b949;
+  padding-bottom: 8px;
+}
+.pkg-doc-day {
+  border-left: 3px solid #60b949;
+  padding: 10px 12px;
+  margin: 12px 0;
+  background: #f6faf7;
+}
+.pkg-doc-day h4 {
+  font-size: 1.1rem;
+}
+.pkg-doc-total {
+  padding: 16px !important;
+  background: #e9f5ed;
+  border-radius: 8px;
+}
+.pkg-doc-notice {
+  font-size: 0.9rem;
+  color: #4d5e53;
+}
+.pkg-document p {
+  white-space: pre-line;
+}
+.pkg-cards .toolbar {
+  flex-wrap: wrap;
+}
+@media (max-width: 768px) {
+  .pkg-picker summary,
+  .pkg-card summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .pkg-doc-hero {
+    padding: 18px;
+    min-height: 230px;
+  }
+  .pkg-doc-hero img {
+    margin-bottom: 20px;
+  }
+}
+.pkg-doc-separator {
+  height: clamp(64px, 13vw, 130px);
+  margin: 12px 0 24px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 6px;
+}
+.pkg-doc-sep1 {
+  background-image: url("itinerary-brand/sep_1.png");
+}
+.pkg-doc-sep2 {
+  background-image: url("itinerary-brand/sep_2.png");
+}
+.pkg-version {
+  padding: 10px;
+  border-left: 2px solid var(--mdh-border);
+  margin-top: 8px;
+}
+.pkg-grid label {
+  min-width: 0;
+}
+
+#pkg-preview-slot {
+  scroll-margin-top: calc(var(--mobile-header-height, 64px) + 12px);
+}
+#pkg-preview-slot:focus-visible,
+.pkg-picker summary:focus-visible,
+.pkg-card summary:focus-visible {
+  outline: 3px solid var(--mdh-focus);
+  outline-offset: 3px;
+}
+.pkg-picker summary,
+.pkg-card summary {
+  cursor: pointer;
+  align-content: center;
+}
+@media (max-width: 800px) {
+  .pkg-picker summary,
+  .pkg-card summary {
+    display: list-item;
+  }
+  .pkg-grid :is(input, select),
+  .pkg-picker :is(input, select, button),
+  #pkg-master-form :is(input:not([type="checkbox"]), select, button),
+  .pkg-cards .btnx,
+  #saved-itineraries .btnx {
+    min-height: 44px;
+  }
+}
