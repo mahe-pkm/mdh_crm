@@ -48,6 +48,7 @@ const $ = (id) => document.getElementById(id),
     "Message Templates",
     "Staff & Permissions",
     "Settings",
+    "Document Centre",
   ];
 const timezone = "Asia/Kolkata";
 const storageKey = "mdh-demo-v1";
@@ -394,7 +395,7 @@ function go(page) {
   MDHCRM.resetNavigation();
   dirty = false;
   current = page;
-  if (["Calendar", "Follow-ups", "Dashboard", "Payments & Accounts", "Reports"].includes(page))
+  if (["Calendar", "Follow-ups", "Dashboard", "Payments & Accounts", "Reports", "Document Centre", "Message Templates", "Staff & Permissions"].includes(page))
     records = loadRecords();
   MDHTransport.resetView();
   $("crumb").textContent = page;
@@ -443,6 +444,7 @@ const navIconPaths = [
   "M3 5h18v14H3z M3 6l9 7 9-7",
   "M12 22c4-2 7-5 7-10V5l-7-3-7 3v7c0 5 3 8 7 10z M9 12l2 2 4-4",
   "M3 6h18 M3 12h18 M3 18h18 M8 4v4 M16 10v4 M10 16v4",
+  "M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h6",
 ];
 function nav() {
   $("nav").innerHTML = pages
@@ -697,10 +699,12 @@ function render() {
     h =
       title("Reports", "All-booking overview (unfiltered) and separate filtered finance reports") +
       `<div class="tiles"><div class="tile">Booking value<strong>${money(total)}</strong></div><div class="tile">Recorded net paid<strong>${money(paid)}</strong></div><div class="tile">Outstanding<strong>${money(outstanding)}</strong></div></div><button class="btnx" onclick="exportCSV()">Export booking report</button>` + MDHFinance.reportPanel(records);
+  } else if (["Document Centre", "Message Templates", "Staff & Permissions"].includes(current)) {
+    h = title(current, "Local preview only — no issue, send or authorization") + MDHDocuments.render(current, records);
   } else if (current === "Settings") {
     h =
       title("Settings", "Prototype configuration") +
-      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings, including synthetic financial entries. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
+      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings, including synthetic financial entries. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>` + MDHDocuments.render(current, records);
   } else {
     h =
       title(current, "Module layout preview") +
@@ -710,6 +714,7 @@ function render() {
     '<div class="notice">Prototype · Synthetic data only · No live messages, payments or server connection</div>' +
     h;
   MDHFinance.onRender();
+  MDHDocuments.onRender();
 }
 function subset() {
   return records.filter((record) =>
@@ -1283,4 +1288,5 @@ MDHTransport.bind();
 MDHPackages.bind();
 MDHOps.bind();
 MDHFinance.bind();
+MDHDocuments.bind();
 render();

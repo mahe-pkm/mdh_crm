@@ -1,3 +1,3 @@
-# Project state
+# Phase 01F-D closure
 
-MDH_PHASE01FC_BASELINE_READY_WITH_WARNINGS. Finance QA approved with zero defects. The closure commit is pinned in the verified Phase 01F-D source handoff. Localhost remains at http://127.0.0.1:8180/prototype/. LAN deferred. Agent Relay ownership is NONE.
+Phase 01F-D closed locally after accepted independent QA. Master Phase 01G QA awaits approval. LAN remains deferred. Localhost is http://127.0.0.1:8180/prototype/. Agent Relay ownership is NONE.

@@ -86,3 +86,11 @@ The Finance and Reporting prototype passed localhost acceptance and awaits owner
 ## Phase 01F-C closure
 
 Phase 01F-C is closed locally. Phase 01F-D is the proposed document, communication and administration increment. LAN is deferred.
+
+## Phase 01F-D
+
+Phase 01F-D passed local acceptance. Independent QA awaits owner approval. Phase 01G requires separate authorization.
+
+## Phase 01F-D closure
+
+Phase 01G read-only master frontend QA awaits owner approval.

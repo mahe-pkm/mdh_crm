@@ -101,3 +101,11 @@ Use selective migration from [MDH_Itinerary](https://github.com/mahe-pkm/MDH_Iti
 ## Phase 01F-C closure
 
 Keep document issue, communication delivery and permissions tied to an authenticated backend. Voucher and statement extensions and commercial terms await owner approval.
+
+## Phase 01F-D
+
+Use protected booking projections, local A4 demo printing, explicit session templates and a read-only source permission reference. Actual issue, delivery, access enforcement and commercial policy require owner approval and backend integration.
+
+## Phase 01F-D closure
+
+Separate frontend defects from approved scope limits, owner decisions and deferred authenticated backend work in master QA.

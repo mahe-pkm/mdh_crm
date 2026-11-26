@@ -93,3 +93,11 @@
 ## Phase 01F-C closure
 
 Accepted independent finance QA, verified archived sources and prepared the local checkpoint and Phase 01F-D source handoff.
+
+## Phase 01F-D
+
+Integrated and verified Document Centre, communication drafts, session settings and the SQL permission reference. Verified actual A4 print and existing finance and operations regressions.
+
+## Phase 01F-D closure
+
+Closed independently validated documents, communications and administration; prepared master quality audit materials.

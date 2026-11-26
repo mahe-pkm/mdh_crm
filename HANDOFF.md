@@ -1,3 +1,3 @@
-# Phase 01F-C closure handoff
+# Phase 01F-D closure
 
-Read reports/PHASE-01FC-CLOSURE-REPORT.md and the GPT-START-HERE.md in MDH-GPT-Phase01FD-Source-Handoff.zip. Reuse the branded itinerary rendering, finance and booking projections and authoritative document, communication and administration specs. Await owner approval. Agent Relay ownership is NONE.
+Read reports/ANTIGRAVITY-PHASE01G-MASTER-QA-TASK.md, reports/PHASE-01G-ROUTE-INVENTORY.md, reports/PHASE-01G-SPECIFICATION-COVERAGE.md and reports/PHASE-01FD-CLOSURE-REPORT.md. Agent Relay ownership is NONE.

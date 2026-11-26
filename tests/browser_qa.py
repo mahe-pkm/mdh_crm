@@ -291,7 +291,7 @@ def module_case(page):
     nav(page,"Packages")
     expect(page.get_by_role("button",name="Add package")).to_be_visible()
     nav(page,"Message Templates")
-    expect(page.get_by_text("Module layout preview")).to_be_visible()
+    expect(page.get_by_role("heading",name="Prepare a message draft")).to_be_visible()
     nav(page,"Settings")
     def setname():
         new(page)

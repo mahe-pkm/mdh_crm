@@ -1,0 +1,268 @@
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.doc-grid label,
+.doc-grid select,
+.doc-grid input {
+  min-width: 0;
+  width: 100%;
+}
+.doc-grid [hidden] {
+  display: none !important;
+}
+.doc-controls,
+.doc-draft {
+  margin-bottom: 1rem;
+}
+.doc-paper,
+.doc-draft {
+  background: white;
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  padding: clamp(14px, 3vw, 32px);
+  max-width: 850px;
+  margin: 1rem auto;
+  overflow-wrap: anywhere;
+}
+.doc-paper h2 {
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  margin: 0;
+  color: #174d37;
+}
+.doc-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 2px solid #174d37;
+  padding: 1rem 0;
+  margin-bottom: 1rem;
+}
+.doc-brand img {
+  width: 100px;
+  max-width: 30%;
+  height: auto;
+}
+.doc-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 1rem;
+}
+.doc-fields div {
+  background: #f1f6f3;
+  padding: 10px;
+  border-radius: 6px;
+  min-width: 0;
+}
+.doc-fields dt {
+  font-size: 0.8rem;
+  color: #405d4d;
+}
+.doc-fields dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.doc-paper section {
+  border-top: 1px solid #dce5df;
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.doc-stamp {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #76510e;
+  background: #fff8dc;
+  padding: 0.65rem;
+  border-radius: 6px;
+  text-align: center;
+}
+.doc-matrix {
+  overflow: auto;
+  max-width: 100%;
+}
+.doc-matrix table {
+  min-width: 820px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.doc-matrix th,
+.doc-matrix td {
+  padding: 10px;
+  border-bottom: 1px solid #dce5df;
+  text-align: left;
+  vertical-align: top;
+}
+.doc-matrix small {
+  font-weight: 400;
+  color: #4e6658;
+}
+.doc-matrix:focus-visible,
+#doc-output:focus-visible {
+  outline: 3px solid #174d37;
+  outline-offset: 3px;
+}
+.doc-draft textarea,
+#msg-editor textarea {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+}
+#msg-editor label,
+#doc-settings label,
+.doc-draft label {
+  display: block;
+  margin: 0.8rem 0;
+}
+#doc-feedback {
+  margin: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+#doc-output {
+  overflow-wrap: anywhere;
+}
+#doc-output .pkg-document {
+  max-width: 850px;
+  margin: auto;
+}
+#doc-output .pkg-doc-day li {
+  overflow-wrap: anywhere;
+}
+#msg-editor .check-option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.doc-draft input {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .doc-grid,
+  .doc-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .doc-brand {
+    align-items: flex-start;
+  }
+  .doc-controls .toolbar button,
+  #msg-editor .toolbar button,
+  #doc-settings button {
+    min-height: 44px;
+  }
+  .doc-grid .select-control select {
+    min-height: 44px;
+  }
+}
+@media print {
+  @page mdh-preview {
+    size: A4;
+    margin: 19mm 12mm 12mm;
+
+    @top-center {
+      content: "DEMO PREVIEW · NOT ISSUED";
+      font: 700 9pt system-ui, sans-serif;
+      color: #333;
+    }
+  }
+  #doc-output:not(:empty) {
+    page: mdh-preview;
+  }
+  body:has(#doc-output:not(:empty)) {
+    display: block !important;
+    background: white !important;
+    color: #111 !important;
+  }
+  body:has(#doc-output:not(:empty)) #side,
+  body:has(#doc-output:not(:empty)) #nav-backdrop,
+  body:has(#doc-output:not(:empty)) main > header,
+  body:has(#doc-output:not(:empty)) #storage-warning,
+  body:has(#doc-output:not(:empty)) #toast,
+  body:has(#doc-output:not(:empty)) #view > *:not(#doc-output) {
+    display: none !important;
+  }
+  body:has(#doc-output:not(:empty)) main,
+  body:has(#doc-output:not(:empty)) #view,
+  #doc-output {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+  #doc-output .doc-paper,
+  #doc-output .pkg-document {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    overflow: visible !important;
+    color: #111 !important;
+    background: white !important;
+  }
+  #doc-output .doc-fields div,
+  #doc-output .doc-brand,
+  #doc-output .pkg-doc-day h4 {
+    break-inside: avoid;
+  }
+  #doc-output h2,
+  #doc-output h3,
+  #doc-output h4 {
+    break-after: avoid;
+  }
+  #doc-output p,
+  #doc-output li {
+    orphans: 2;
+    widows: 2;
+  }
+  #doc-output .pkg-doc-content {
+    padding: 0 !important;
+  }
+  #doc-output .pkg-doc-hero {
+    min-height: 0 !important;
+    background: #fff !important;
+    color: #174d37 !important;
+    padding: 4mm !important;
+  }
+  #doc-output .pkg-doc-hero h2,
+  #doc-output .pkg-doc-hero p {
+    color: #174d37 !important;
+  }
+  #doc-output .pkg-doc-separator {
+    display: none !important;
+  }
+  #doc-output .pkg-doc-hero img {
+    max-width: 25mm;
+    margin-bottom: 3mm;
+  }
+  #doc-output .pkg-doc-content section {
+    margin: 2mm 0;
+    padding-bottom: 2mm;
+  }
+  #doc-output .pkg-doc-day {
+    break-inside: avoid;
+    margin: 2mm 0;
+    padding: 2mm 3mm;
+    font-size: 10pt;
+    line-height: 1.3;
+  }
+  #doc-output .pkg-doc-day p,
+  #doc-output .pkg-doc-day ol {
+    margin-bottom: 2mm;
+  }
+  #doc-output .pkg-doc-total {
+    break-inside: avoid;
+  }
+  #doc-output .doc-stamp {
+    display: none;
+  }
+  #doc-output .pkg-doc-notice {
+    color: #111 !important;
+  }
+}
