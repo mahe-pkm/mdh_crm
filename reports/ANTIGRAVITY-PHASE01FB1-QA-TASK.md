@@ -1,0 +1,13 @@
+# Antigravity independent QA — Phase 01F-B1
+
+Recommended model is an available Gemini Pro-class model, Medium reasoning effort. The owner approval checkpoint precedes this read-only QA. No source edits or confidential imports are expected. Use a new browser context with synthetic data and keep browser-local test writes isolated.
+
+- Review `PHASE-01FB1-IMPLEMENTATION-REPORT.md`, then use http://127.0.0.1:8180/prototype/. Evidence and screenshots are under `reports/evidence/phase-01fb1/`. `tests/phase01fb1_qa.py` and `tests/phase01fb1_logic.test.cjs` reproduce the hotel checks. Test clock is 26 November 2026 for the preserved seasonal fixtures.
+- Check property and room creation, editing, destination/search filtering, exact stable IDs, archive/restore and reference inventory wording. Try duplicate names within the same property/destination context.
+- Stage a new fictional rate. Check date/occupancy validation, archived and expired exclusions, tax metadata, pending states and invalid overlapping activation. Stage a copy, activate and archive its predecessor, then confirm both versions are identifiable. Verify an unrelated overlap blocks replacement without changing either version.
+- Use an 18–22 December 2026 stay at Demo Fern Lodge, Demo Garden Room, CP and occupancy two. One room totals ₹10,904.00 across four nights. Change a rate between Calculate and Apply and check that the new quote requires review. Verify a festive supplement, missing extra price, wrong meal/occupancy, expiry, and a manual estimate with a reason.
+- Apply two different stays on a repeatable booking, archive the catalogue property/room and verify saved snapshots and IDs survive reload. Edit dates and cost and try to confirm. Check stale feedback, reasoned override or manual transition, and preservation of old snapshot and previous amount. Verify cancelled allocations stay in the editor/history and out of active service summaries.
+- Check all six categories for retained service behaviour and original selling-price and payment/credit accuracy. Look for supplier amounts, version IDs, internal notes and reasons in customer review, detail and CSV. Test invalid and failed writes in an isolated browser.
+- Repeat at 360 and 1440 px, with tablet and Chrome spot checks. Inspect overflow, selects, focus, keyboard path and touch targets. If an extra physical LAN device is available, record that check separately. Do not upload real workbooks or run subsequent milestones.
+
+Record PASS, FAIL, BLOCKED or NOT RUN with reproducible steps, screenshots and severity. Report feature gaps separately from defects. Release the QA task at owner review.

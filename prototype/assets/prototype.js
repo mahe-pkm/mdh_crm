@@ -724,6 +724,8 @@ function render() {
     h = renderCustomers();
   } else if (current === "Calendar") {
     h = renderCalendar();
+  } else if (current === "Hotels") {
+    h = title("Hotels", "Hotel master and B2B rate management — demo") + MDHHotels.render();
   } else if (current === "Reports") {
     h =
       title("Reports", "Calculated from local demo records") +
@@ -731,7 +733,7 @@ function render() {
   } else if (current === "Settings") {
     h =
       title("Settings", "Prototype configuration") +
-      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><button class="btnx secondary" onclick="resetDemo()">Reset sample data</button></div>`;
+      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings. The hotel catalogue and rates are kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>`;
   } else {
     h =
       title(current, "Module layout preview") +
@@ -1241,4 +1243,5 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 MDHCRM.bind();
+MDHHotels.bind();
 render();

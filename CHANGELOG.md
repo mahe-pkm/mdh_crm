@@ -42,3 +42,14 @@
 - Exclude cancelled allocations from saved and review summaries and allocation-derived trip dates. Preserve allocation and financial history.
 - Render readable shared date ranges. Verify both QA fixes in Edge and Chrome and close the local Git baseline.
 - Prepare the Hotel Master and B2B Rate Management source handoff for owner review.
+
+## 26 November 2026 — Phase 01F-B1
+
+- Integrated fictional hotel and room management, destination search, and staged, replaceable seasonal rate versions.
+- Connected explicit nightly estimates and historical supplier-cost snapshots to repeatable booking allocations. Added reasoned manual cost decisions without changing customer charges or payments.
+- Verified with Edge, Chrome, existing regressions and original archive integrity. Prepared the independent QA handoff.
+
+## 26 November 2026 — Phase 01F-B1 closure
+
+- Clarified booking sample reset in Settings and verified catalogue retention.
+- Retained staged rate version history and established the verified local hotel baseline. Prepared the vehicle management source handoff.

@@ -1,0 +1,100 @@
+/* Reuse MDH controls and spacing; scoped to hotel catalogue and picker. */
+.hotel-module {
+  margin-top: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hotel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.hotel-heading h2,
+.hotel-heading h3 {
+  margin: 0;
+}
+.hotel-module h3 {
+  font-size: 16px;
+  margin-top: 14px;
+}
+.hotel-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.hotel-cards .advanced-row {
+  margin: 0;
+}
+.hotel-cards .btnx {
+  margin: 3px 0;
+}
+.hotel-module .fields > *,
+.hotel-picker .fields > * {
+  min-width: 0;
+}
+.hotel-picker {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--mdh-border);
+  border-radius: 8px;
+  background: var(--mdh-surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hotel-picker summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.hotel-picker [data-hotel-result],
+[data-hotel-snapshot] {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.hotel-alert,
+#hotel-form-error {
+  color: var(--mdh-error);
+  font-weight: 600;
+}
+@media (max-width: 800px) {
+  .hotel-module .btnx,
+  .hotel-picker .btnx {
+    min-height: 44px;
+  }
+  .hotel-picker summary {
+    min-height: 44px;
+    display: list-item;
+    align-content: center;
+  }
+}
+
+.hotel-picker summary:focus-visible,
+.hotel-picker [data-hotel-result]:focus-visible,
+.hotel-module h2:focus-visible {
+  outline: 3px solid var(--mdh-focus);
+  outline-offset: 3px;
+}
+.hotel-nightly {
+  padding-inline-start: 1.25rem;
+}
+.hotel-nightly li {
+  margin-block: 0.375rem;
+}
+.hotel-nightly small {
+  display: block;
+}
+.hotel-breakdown {
+  margin-block: 0.5rem;
+}
+@media (max-width: 800px) {
+  .hotel-module .fields :is(input, select),
+  .hotel-picker :is(input:not([type="checkbox"]), select) {
+    min-height: 44px;
+  }
+}
+
+.hotel-filters {
+  margin-bottom: 12px;
+}

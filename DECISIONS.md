@@ -43,3 +43,15 @@
 - Allocation cancellation filters active projections and inferred dates. It preserves nested rows and financial inputs. Explicit booking travel dates remain governed by category rules.
 - A stored historical charge may remain linked to a cancelled allocation. Tax/GST, cancellation fees, refunds, discounts, supplier cost visibility and override authority await owner decisions.
 - Phase 01F-B1 handoff uses synthetic preview data. Design future imports as confidential staged work with explicit rate activation, provenance and historical snapshots.
+
+## Phase 01F-B1
+
+- Synthetic catalogue versions require explicit activation. A named replacement can archive its same-dimension predecessor in one write after validation. Existing booking snapshots keep their historical versions.
+- The estimate uses checkout-exclusive nightly lookup, integer paise, explicit guest counts and one optional supplement interval. Exclusive/unknown tax, occupancy/child policies beyond the current explicit inputs and ambiguous rates require a manual decision.
+- Apply only the same reviewed estimate and preserve private cost history. A changed saved cost or stay requires a fresh estimate or recorded manual decision before confirmation. Existing manual and cancelled booking records remain compatible.
+- Confidential import, approval, staff access, GST, discounts, refunds and cancellation policy remain pending. Use synthetic data in both unauthenticated previews.
+
+## Phase 01F-B1 closure
+
+- Settings clarifies that sample reset applies to bookings and preserves the separate hotel catalogue. Staged rates use new versions and archival to preserve history.
+- Keep vehicle tariffs, kilometre and driver allowances, permits, conflict buffers and override roles open for owner approval. Any local transport candidate uses synthetic fixtures and preserves customer and supplier cost separation.

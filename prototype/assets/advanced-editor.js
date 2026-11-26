@@ -261,7 +261,7 @@ const MDHAdvanced = (() => {
   function rowMarkup(key, row, index, parent = "") {
     const buttons = (action, text, disabled = false) =>
       `<button type="button" class="btnx secondary" data-advanced-action="${action}" ${disabled ? "disabled" : ""}>${text}</button>`;
-    return `<article class="advanced-row" data-advanced-kind="${key}" data-row-id="${esc(row.id)}" ${parent ? `data-parent-id="${esc(parent)}"` : ""}><div class="advanced-row-heading"><strong>${labels[key]} ${index + 1}</strong><div class="advanced-actions">${buttons("up", "Move up", index === 0)}${buttons("down", "Move down")}${buttons("remove", "Remove")}</div></div><div class="fields">${schemas[key].map(([k, l, t, m]) => fieldMarkup(k, l, t, m, row[k], index === 0 ? legacyFields[key]?.[k] : null)).join("")}</div>${key === "hotel" ? '<p class="muted advanced-computed" data-nights></p>' : ""}${key === "charges" ? '<p class="muted advanced-computed" data-line-total></p>' : ""}${key === "itinerary" ? `<div class="advanced-stops">${row.stops.map((s, i) => rowMarkup("stop", s, i, row.id)).join("")}</div>${buttons("add-stop", "+ Add stop")}` : ""}</article>`;
+    return `<article class="advanced-row" data-advanced-kind="${key}" data-row-id="${esc(row.id)}" ${parent ? `data-parent-id="${esc(parent)}"` : ""}><div class="advanced-row-heading"><strong>${labels[key]} ${index + 1}</strong><div class="advanced-actions">${buttons("up", "Move up", index === 0)}${buttons("down", "Move down")}${buttons("remove", "Remove")}</div></div><div class="fields">${schemas[key].map(([k, l, t, m]) => fieldMarkup(k, l, t, m, row[k], index === 0 ? legacyFields[key]?.[k] : null)).join("")}</div>${key === "hotel" ? '<p class="muted advanced-computed" data-nights></p><p data-hotel-snapshot role="status" hidden></p>' + MDHHotels.allocationMarkup(row) : ""}${key === "charges" ? '<p class="muted advanced-computed" data-line-total></p>' : ""}${key === "itinerary" ? `<div class="advanced-stops">${row.stops.map((s, i) => rowMarkup("stop", s, i, row.id)).join("")}</div>${buttons("add-stop", "+ Add stop")}` : ""}</article>`;
   }
   function renderList(key) {
     const target = form.querySelector(`[data-advanced-list="${key}"]`);
@@ -488,6 +488,8 @@ const MDHAdvanced = (() => {
           ? `${days} night${days === 1 ? "" : "s"}`
           : "Enter ordered check-in and check-out dates.";
     }
+    for (const row of form.querySelectorAll('[data-advanced-kind="hotel"]'))
+      MDHHotels.updateAllocation(getRow(row).row, row);
     for (const el of form.querySelectorAll("[data-line-total]")) {
       const r = getRow(el).row;
       const p = lineTotal(r);
@@ -749,7 +751,7 @@ const MDHAdvanced = (() => {
     review.className = "advanced-block";
     review.innerHTML =
       '<button type="button" class="btnx secondary" id="advanced-review-button">Review booking (local preview)</button><div id="advanced-review" hidden aria-live="polite"></div>';
-    form.querySelector(".toolbar").before(review);
+    form.querySelector(":scope > .toolbar").before(review);
     form.addEventListener("input", onInput);
     form.addEventListener("change", onInput);
     form.addEventListener("click", onClick);
@@ -764,10 +766,41 @@ const MDHAdvanced = (() => {
   function onInput(event) {
     const el = event.target;
     clearErrors();
+    if (el.dataset.hotelSelect) {
+      if (el.tagName === "SELECT" && event.type !== "change") return;
+      const { row, container } = getRow(el);
+      MDHHotels.changeSelection(row, el);
+      dirty = true;
+      if (["destination", "hotelId"].includes(el.dataset.hotelSelect)) {
+        const picker = container.querySelector(".hotel-picker");
+        picker.outerHTML = MDHHotels.allocationMarkup(row);
+        container.querySelector(".hotel-picker").open = true;
+        container
+          .querySelector(`[data-hotel-select="${el.dataset.hotelSelect}"]`)
+          ?.focus();
+      }
+      if (el.dataset.hotelSelect !== "reason")
+        MDHHotels.clearEstimate(container);
+      refresh();
+      return;
+    }
     if (el.dataset.advancedField) {
       const { row, key, container } = getRow(el);
       const previousService = key === "charges" ? chargeService(row) : "";
       row[el.dataset.advancedField] = el.value;
+      if (key === "hotel") {
+        MDHHotels.syncCatalogueLink(row);
+        if (
+          [
+            "checkin",
+            "checkout",
+            "rooms",
+            "extraBeds",
+            "supplierCost",
+          ].includes(el.dataset.advancedField)
+        )
+          MDHHotels.clearEstimate(container);
+      }
       if (
         key === "cab" &&
         ["fleet", "driverChoice"].includes(el.dataset.advancedField)
@@ -871,6 +904,28 @@ const MDHAdvanced = (() => {
   function onClick(event) {
     const btn = event.target.closest("button");
     if (!btn) return;
+    if (btn.dataset.hotelBook) {
+      const { row, container } = getRow(btn);
+      if (MDHHotels.bookAction(row, btn.dataset.hotelBook, container)) {
+        dirty = true;
+        // Update only existing field controls; preserve all other allocation inputs and focus.
+        for (const control of container.querySelectorAll(
+          "[data-advanced-field]",
+        ))
+          control.value = row[control.dataset.advancedField] ?? "";
+        if (["override", "unlink", "manual"].includes(btn.dataset.hotelBook))
+          container.querySelector('[data-hotel-select="reason"]').value = "";
+        container.querySelector("[data-hotel-result]").textContent =
+          btn.dataset.hotelBook === "select"
+            ? "Demo property and room selected. Supplier cost unchanged."
+            : "Save the booking to keep this cost decision.";
+        updateRequirements(form);
+        refresh();
+        if (btn.disabled || btn.hidden)
+          container.querySelector("[data-hotel-result]").focus();
+      }
+      return;
+    }
     if (btn.dataset.selectCustomer) {
       const entry = records.find(
         (record) => record.id === btn.dataset.selectCustomer,
@@ -1078,6 +1133,15 @@ const MDHAdvanced = (() => {
           if (!passes) flag(nestedControl(row, field), message);
         };
         if (key === "hotel") {
+          if (
+            confirmation &&
+            isActiveAllocation(row) &&
+            MDHHotels.snapshotState(row) === "changed"
+          )
+            flag(
+              nestedControl(row, "supplierCost"),
+              "Hotel estimate changed. Apply a new rate or record a manual decision before confirmation.",
+            );
           if (confirmation)
             check(
               "property",

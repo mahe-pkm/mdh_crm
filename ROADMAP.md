@@ -44,3 +44,11 @@ Phase 01E is closed at the local checkpoint. The Phase 01F source handoff propos
 ## Phase 01F-A checkpoint
 
 Register, detail and customer CRM are closed on the local Git baseline after independent QA corrections. Phase 01F-B1 is Hotel Master and B2B Rate Management. Review the GPT source handoff and authorize any candidate separately. Later catalogues and operational previews remain separate.
+
+## Phase 01F-B1 checkpoint
+
+Synthetic hotel rate management and booking integration are ready for owner-approved independent Antigravity QA. Review the implementation report and proposed authenticated supplier import workflow before any later scope. Phase 01F-B2 requires separate authorization.
+
+## Phase 01F-B1 closure checkpoint
+
+Independent hotel QA is accepted and the local baseline is verified. Phase 01F-B2 is the vehicle and driver management candidate. Review the verified transport source handoff before authorizing implementation.

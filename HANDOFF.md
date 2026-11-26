@@ -1,5 +1,3 @@
-# MDH Phase 01F-A handoff
+# MDH Phase 01F-B1 closure handoff
 
-The working prototype is under prototype/. Read reports/PHASE-01FA-CLOSURE-REPORT.md for independent findings, final checks and remaining limitations. Recovery and evidence are under reports/evidence/phase-01fa-closure/.
-
-The Phase 01F-B1 GPT source handoff packages the complete committed frontend and authoritative hotel, booking, pricing, API and schema specifications. Start with GPT-START-HERE.md inside the ZIP. The owner supplied the confidential supplier workbooks separately. The prototype remains synthetic and browser-local. Agent Relay ownership is NONE and the next increment awaits owner approval.
+Antigravity independently approved the hotel catalogue and rate workflow. Settings explains the booking-only sample reset. Use reports/PHASE-01FB1-CLOSURE-REPORT.md for verification and recovery. Start at GPT-START-HERE.md in the verified Phase 01F-B2 handoff ZIP for transport requirements, gaps and integration points. The synthetic prototype remains local. Agent Relay ownership is NONE.
