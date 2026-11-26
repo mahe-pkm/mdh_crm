@@ -362,9 +362,9 @@ def responsive_case(page, width):
     if width == 768:
         page.screenshot(path=EVIDENCE/"tablet-calendar.png",animations="disabled")
 
-def case(browser, label, action, width=1366):
+def case(browser, label, action, width=1366, *, touch=False):
     context = browser.new_context(viewport={"width":width,"height":900 if width>800 else 844},
-                                  timezone_id="America/Los_Angeles")
+                                  timezone_id="America/Los_Angeles", has_touch=touch)
     page = context.new_page()
     errors = []
     page.on("pageerror",lambda error:errors.append(str(error)))

@@ -1,3 +1,5 @@
 # Project state
 
-Phase 01F-B3 closed as MDH_PHASE01FB3_BASELINE_READY_WITH_WARNINGS after the accepted independent QA and both corrections. Localhost preview remains at http://127.0.0.1:8180/prototype/. Separate-device LAN is deferred. Refer to reports/PHASE-01FB3-CLOSURE-REPORT.md and the verified handoff for baseline and evidence. Agent Relay ownership is NONE. Phase 01F-B4 awaits owner approval.
+Phase 01F-B4 is MDH_PHASE01FB4_BASELINE_READY_WITH_WARNINGS after independent QA and both minor corrections. The parent baseline was `bdfaede2b4a72a8ae7fa63973c46d695e85ba84c`. The exact new checkpoint is in the verified Phase 01F-C source handoff. Local verification passed 42 browser cases and 102 logic/math checks. The archived sources matched the original ZIP.
+
+The preview remains at http://127.0.0.1:8180/prototype/. Separate-device LAN remains deferred. Agent Relay ownership is NONE. See `reports/PHASE-01FB4-CLOSURE-REPORT.md` and the Finance handoff. Phase 01F-C awaits owner approval.

@@ -70,3 +70,11 @@ The itinerary migration passed local browser acceptance and awaits owner review 
 ## Phase 01F-B3 closure and Phase 01F-B4 direction
 
 The itinerary baseline passed both focused corrections. Review the Phase 01F-B4 operations calendar source handoff before authorizing a candidate. Derive operational views from booking and allocation sources. Separate-device LAN verification remains deferred.
+
+## Phase 01F-B4 checkpoint
+
+The calendar and follow-up prototype passed local browser acceptance and awaits owner approval for independent Antigravity QA. Shared scheduling, persisted audit history, staff roles and reminder delivery remain future scope. Separate-device LAN is deferred. Phase 01F-C requires separate authorization.
+
+## Phase 01F-B4 closure and Phase 01F-C handoff
+
+The two accepted independent QA findings are closed and the localhost baseline is verified. Phase 01F-C is Finance and Reporting. Use the verified source handoff to review payment reconciliation, supplier cost separation and reporting gaps before authorization. Separate-device LAN remains deferred.

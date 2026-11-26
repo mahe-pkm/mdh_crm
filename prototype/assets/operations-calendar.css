@@ -1,0 +1,197 @@
+.ops-calendar,
+.ops-queue,
+.ops-dashboard {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ops-tabs,
+.ops-calendar .toolbar,
+.ops-queue .toolbar {
+  flex-wrap: wrap;
+}
+.ops-calendar .toolbar h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.ops-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 10px;
+  align-items: end;
+  margin: 16px 0;
+}
+.ops-filters label,
+.ops-calendar label {
+  min-width: 0;
+}
+.ops-filters input:not([type="checkbox"]),
+.ops-filters select {
+  width: 100%;
+  min-width: 0;
+}
+.ops-grid {
+  margin: 16px 0;
+}
+.ops-grid > strong {
+  text-align: center;
+  font-size: 0.8rem;
+}
+.ops-day {
+  min-width: 0;
+  min-height: 92px;
+  padding: 8px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid #cbdad0;
+  border-radius: 6px;
+  background: #f5f8f5;
+  color: #204d35;
+  overflow-wrap: anywhere;
+}
+.ops-day:hover {
+  background: #e0eee4;
+}
+.ops-day:focus-visible {
+  outline: 3px solid var(--mdh-focus);
+  outline-offset: 2px;
+}
+.ops-day span {
+  font-size: 0.72rem;
+}
+.ops-today {
+  border: 2px solid #276445;
+}
+.ops-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+.ops-event {
+  border: 1px solid #cbdad0;
+  border-left: 4px solid #37674d;
+  border-radius: 7px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+.ops-event > span {
+  font-size: 0.86rem;
+}
+.ops-event .btnx {
+  align-self: flex-start;
+  white-space: normal;
+  margin-top: auto;
+}
+.ops-kind {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #23573b;
+}
+.ops-overdue {
+  border-left-color: #a65b16;
+}
+.ops-alert {
+  color: #8a360d;
+  font-size: 0.8rem;
+}
+.ops-departures {
+  display: block !important;
+}
+.ops-departures ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ops-departures li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ops-departures time {
+  font-size: 0.85rem;
+}
+.ops-dashboard {
+  margin-top: 16px;
+}
+.ops-calendar h3,
+.ops-queue h3 {
+  margin-top: 16px;
+}
+.ops-filters .check-option {
+  align-self: center;
+}
+.ops-calendar input[type="date"] {
+  max-width: 100%;
+}
+@media (max-width: 800px) {
+  .ops-calendar button,
+  .ops-queue button,
+  .ops-dashboard button,
+  .ops-day {
+    min-height: 44px;
+  }
+  .ops-day {
+    padding: 4px;
+    min-height: 56px;
+  }
+  .ops-day-kinds {
+    display: none;
+  }
+  .ops-day span {
+    font-size: 0.65rem;
+  }
+  .ops-grid {
+    gap: 3px;
+  }
+  .ops-grid > strong {
+    font-size: 0.7rem;
+  }
+  .ops-calendar .toolbar label {
+    flex: 1 1 100%;
+  }
+}
+
+.ops-followup-filters {
+  align-items: end;
+}
+.ops-followup-filters label {
+  min-width: 0;
+}
+.ops-followup-filters select {
+  width: 100%;
+}
+.ops-calendar .ops-grid-agenda {
+  display: none;
+}
+@media (max-width: 420px) {
+  .ops-calendar {
+    padding-inline: 8px;
+  }
+  .ops-grid {
+    gap: 1px;
+  }
+  .ops-day {
+    padding-inline: 2px;
+    align-items: center;
+  }
+  .ops-day-count-label {
+    display: none;
+  }
+  .ops-day:focus-visible {
+    outline-offset: -3px;
+  }
+  .ops-calendar .ops-grid-agenda {
+    display: inline-flex;
+  }
+}

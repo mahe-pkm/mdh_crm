@@ -78,3 +78,16 @@ Use selective migration from [MDH_Itinerary](https://github.com/mahe-pkm/MDH_Iti
 - Render saved booking terms and applicable historical package terms only. Suppress blank and duplicate lines, keep private fields separate, and never re-read catalogue terms for historical previews.
 - Keep Escape scoped to the branded preview so navigation and other controls keep their own keyboard behaviour.
 - Phase 01F-B4 should derive operational calendar views from booking and allocation data. Reminder deadlines, routing, escalation and authorization still require decisions.
+
+## Phase 01F-B4 local operations calendar
+
+- Derive operational events from saved booking and allocation records. Preserve booking, customer, allocation and package references. The calendar stores no second copy of events or financial transactions.
+- Use Asia/Kolkata, a Monday-start display and half-open timed assignment boundaries. Keep missing dates unscheduled. Date-only tasks become overdue after the due date. Preserve the original due date when snoozing.
+- Show an active payment due only when a positive balance has an explicit saved date. Show undated positive balances in Unscheduled and dated credits in History. Pending confirmation is a booking status view without an inferred deadline.
+- Keep supplier amounts, estimate history and reasons, driver contacts and licence identifiers, and internal notes out of operational summaries and customer projections. Existing transport overlap checks and booking pricing remain authoritative. Leave delivery, staff authorization, shared persistence, escalation and commercial policy to separate decisions.
+
+## Phase 01F-B4 closure
+
+- Follow-ups uses existing task assignees and booking consultant references. A consultant can find tasks on their bookings. Unassigned requires both references to be absent. Pending confirmation uses booking consultant. These filters do not grant permissions or define routing.
+- Preserve seven calendar columns and offer a current-period Agenda shortcut on very narrow layouts. The compact grid was verified at 360 and 390 px with 44px minimum day targets. Narrower layouts may use smaller cells with an agenda alternative.
+- Finance handoff separates recorded paid from a future transaction ledger, estimates from actual costs and actual expenses from settlement. The owner must approve financial posting, reconciliation, permissions, tax and reporting policies.

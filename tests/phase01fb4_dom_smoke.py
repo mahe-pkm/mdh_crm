@@ -1,0 +1,17 @@
+"""Inline Chromium smoke using mocked storage and CSS. Not served-site acceptance."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+import re,os
+root=Path(__file__).resolve().parents[1]/'prototype'; html=(root/'index.html').read_text();scripts=re.findall(r'<script src="([^"]+)"></script>',html);styles=re.findall(r'<link[^>]*href="([^"]+\.css)"[^>]*>',html);html=re.sub(r'<script src="[^"]+"></script>','',html);html=re.sub(r'<link[^>]+stylesheet[^>]+>','',html)
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('MDH_CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox']);pg=b.new_page(viewport={'width':1440,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.set_content(html);pg.evaluate('''()=>{const m=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})}''')
+ for f in styles:pg.add_style_tag(content=(root/f).read_text())
+ for f in scripts:pg.add_script_tag(content=(root/f).read_text())
+ expect(pg.locator('.ops-dashboard')).to_be_visible();print('dashboard initialized')
+ pg.locator('#nav').get_by_role('button',name='Calendar',exact=True).click();expect(pg.locator('.ops-calendar')).to_be_visible();pg.locator('[data-ops-view=Week]').click();expect(pg.locator('.ops-day')).to_have_count(7);pg.locator('[data-ops-view=Day]').click();expect(pg.locator('.ops-day')).to_have_count(0);pg.locator('[data-ops-view=Agenda]').click();pg.locator('[data-ops-anchor]').fill('2026-12-01');pg.locator('[data-ops-anchor]').dispatch_event('change');expect(pg.locator('.ops-calendar h2')).to_have_text('2026-12-01 to 2026-12-31');print('calendar views and date navigation')
+ pg.locator('#nav').get_by_role('button',name='Follow-ups',exact=True).click();expect(pg.locator('.ops-queue')).to_be_visible();pg.locator('.ops-queue [data-ops-kind=follow] button').first.click();f=pg.locator('#booking');f.locator('[name=follow]').evaluate('(e)=>e.closest("details").open=true');f.locator('[name=followState]').select_option('Snoozed');f.locator('[name=followSnooze]').fill('2026-12-07');f.locator('[name=paymentDue]').fill('2026-12-09');f.locator('[name=status]').select_option('Inquiry');pg.get_by_role('button',name='Save booking',exact=True).click();expect(pg.locator('.ops-queue')).to_be_visible();expect(pg.locator('.ops-queue [data-ops-kind=follow]').filter(has_text='Snoozed')).to_contain_text('2026-12-07');print('follow-up source edit, save and return')
+ pg.locator('.ops-queue [data-ops-kind=follow]').filter(has_text='Snoozed').locator('button').click();f=pg.locator('#booking');f.locator('[name=follow]').evaluate('(e)=>e.closest("details").open=true');f.locator('[name=followState]').select_option('Completed');pg.get_by_role('button',name='Save booking',exact=True).click();expect(pg.locator('.ops-queue')).to_be_visible();pg.locator('[data-ops-queue=History]').click();expect(pg.locator('.ops-queue [data-ops-kind=follow]')).to_contain_text('Completed');print('completion retained in history')
+ pg.locator('#nav').get_by_role('button',name='Calendar',exact=True).click();pg.locator('[data-ops-view=Month]').click();
+ for width in (360,390,768,1024,1366,1440):
+  pg.set_viewport_size({'width':width,'height':900});assert pg.evaluate('document.documentElement.scrollWidth-innerWidth')<=1, width
+ print('inline CSS calendar overflow 6 widths');assert not errs,errs;b.close()

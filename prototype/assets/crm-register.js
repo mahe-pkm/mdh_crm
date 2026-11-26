@@ -527,6 +527,8 @@ const MDHCRM = (() => {
   }
   function captureReturn() {
     if (projection) return projection;
+    if (["Calendar", "Follow-ups"].includes(current) && !$("booking"))
+      return { kind: "list", page: current };
     if ($("reg-advanced"))
       return {
         kind: "list",
@@ -554,13 +556,16 @@ const MDHCRM = (() => {
     editReturn = null;
     returnStack.length = 0;
   }
-  function beginEdit() {
+  function beginEdit(id) {
     if ($("booking")) return;
     const origin = captureReturn();
     editReturn =
-      origin?.page === "Bookings"
+      origin?.page === "Bookings" ||
+      (id && ["Calendar", "Follow-ups"].includes(origin?.page))
         ? origin
-        : (returnStack.find((state) => state.page === "Bookings") ?? null);
+        : (returnStack.find((state) =>
+            ["Bookings", "Calendar", "Follow-ups"].includes(state.page),
+          ) ?? null);
     projection = null;
   }
   function finishEdit(savedId) {
@@ -569,7 +574,7 @@ const MDHCRM = (() => {
     const saved = savedId && records.find((record) => record.id === savedId);
     const leavesFilter =
       saved &&
-      editReturn &&
+      editReturn?.filters &&
       !matches(saved, editReturn.filters, tripDates, balance);
     // Keep the return state when the edited booking still belongs in that result.
     restoreList(

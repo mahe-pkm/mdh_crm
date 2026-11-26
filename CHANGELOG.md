@@ -73,3 +73,14 @@
 
 - Rendered saved itinerary inclusions and exclusions with historical snapshot and active allocation checks.
 - Added Escape and focus restoration to the branded preview. Verified both corrections and prepared the operations calendar handoff.
+
+## 26 November 2026 — Phase 01F-B4
+
+- Integrated the booking-derived operations calendar, dashboard summaries and follow-up queue.
+- Added follow-up lifecycle and explicit due-date behaviour, preserved overnight and historical records, and verified cross-tab refresh, filter context and failed-save recovery.
+- Verified financial and privacy boundaries, responsive browser acceptance, prior modules and original archive integrity. Prepared the independent QA handoff.
+
+## 26 November 2026 — Phase 01F-B4 closure
+
+- Added a combined staff or consultant filter to Follow-ups and improved narrow Month and Week touch targets with a same-period Agenda access path.
+- Verified browser, finance and privacy regressions. Prepared the local Git baseline and Finance and Reporting source handoff.
