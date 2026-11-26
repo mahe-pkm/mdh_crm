@@ -49,3 +49,7 @@ python -X utf8 tests/phase01d_qa.py
 ```
 
 The focused suite uses Edge and Chrome. It runs entirely with synthetic data in disposable browser contexts. The pre-change prototype snapshot and before/after evidence are retained under reports/evidence/phase-01d/.
+
+## Phase 01E checks
+
+With the preview and existing Playwright environment running, use node tests/phase01e_math.test.cjs, python tests/phase01e_candidate.py, python tests/phase01e_qa.py, and the existing browser and targeted regression scripts. Set MDH_QA_EVIDENCE to reports/evidence/phase-01e to keep evidence for this phase separate. See reports/PHASE-01E-IMPLEMENTATION-REPORT.md.

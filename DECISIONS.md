@@ -18,3 +18,15 @@
 ## Phase 01D closure
 
 - Keep Antigravity's validated select CSS and the LAN HTTP ID compatibility fallback in the baseline. The workstation LAN bind remains local configuration. The handoff distinguishes frontend work from unresolved business policy and backend milestones.
+
+## Phase 01E
+
+- Keep mdh-demo-v1 and adapt scalar/v1 data to unified v2 collections when editing. Preserve booking and valid nested IDs. The first row mirrors legacy fields on save, with v2 arrays authoritative.
+- Separate draft and earlier statuses from confirmation. An explicit reason may accompany out-of-range itinerary days or reversed travel dates/times in the local editor. No production approval behavior is inferred.
+- Keep local pricing in paise. Exclude inactive, duplicate and included-in-package charges from the calculated preview. Do not fabricate payment history during migration.
+- Use synthetic vehicle/driver fixtures. Customer linking is explicit. Follow-up and reminder details are local booking inputs only.
+
+## Phase 01E closure
+
+- A changed service clears its incompatible link, even if the new collection has the same raw ID. Preserve compatible links. A previously linked charge awaiting another service allocation is excluded until staff choose a valid replacement.
+- Keep the independently QA-approved Phase 01E editor as the local checkpoint. The proposed Phase 01F scope requires owner approval. Tax, refund, supplier cost approval and other original policy decisions remain open.

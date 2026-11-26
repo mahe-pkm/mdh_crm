@@ -1,5 +1,5 @@
-# MDH Phase 01D handoff
+# MDH Phase 01E closure handoff
 
-Use the current committed prototype under prototype/. The original archived sources remain under source/. See reports/PHASE-01D-BASELINE-CLOSURE.md for QA outcomes, README.md for local serving, SPECIFICATION-INDEX.md for owning specs, and ROADMAP.md for the next phase.
+The working frontend is in prototype/. The authoritative original handoff remains under source/. See reports/PHASE-01E-CLOSURE-REPORT.md, reports/ANTIGRAVITY-PHASE01E-QA-REPORT.md and the closure evidence directory for verified outcomes.
 
-Agent Relay ownership is NONE at closure. The generated GPT handoff specifies the exact local baseline SHA, contains the latest working frontend and full relevant specs, and documents advanced-editor requirements. Keep Phase 01E at owner review.
+The Phase 01F source handoff includes the current committed frontend, authoritative reference files, a proposed module order and a gap matrix. It identifies the exact SHA of the initial Phase 01E checkpoint. Keep Phase 01F at owner review. Agent Relay ownership is NONE.

@@ -18,3 +18,15 @@
 
 - Verified Antigravity's final select correction in Edge and Chrome and passed the full browser regressions.
 - Established the initial local Git baseline and prepared the portable Phase 01E source handoff.
+
+## 2026-11-26 — Phase 01E
+
+- Integrated the v0.2 editor and normalized repeatable service and itinerary records.
+- Added explicit customer selection, structured ages, derived days, booking review and validated charge allocation links.
+- Verified legacy storage, all categories, mobile layouts, original archive integrity and LAN operation.
+
+## 2026-11-26 — Phase 01E closure
+
+- Corrected the Activities collection label.
+- Prevented stale or cross-service allocation links when charge type/service changes. Compatible links and stable rows remain intact.
+- Completed verified local checkpoint and source handoff for Phase 01F owner review.

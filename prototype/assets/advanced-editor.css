@@ -1,0 +1,122 @@
+/* Phase 01E additive styles; reuse validated control sizing and design tokens. */
+.advanced-block {
+  margin: 16px 0 4px;
+  padding: 14px;
+  border: 1px solid var(--mdh-border);
+  border-radius: 8px;
+  background: #f8faf8;
+  min-width: 0;
+}
+.advanced-row {
+  padding: 12px;
+  margin: 12px 0;
+  background: #fff;
+  border: 1px solid var(--mdh-border);
+  border-radius: 8px;
+  min-width: 0;
+}
+.advanced-row-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.advanced-row-heading p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.advanced-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.advanced-row .fields {
+  margin-bottom: 8px;
+}
+.advanced-row .fields > * {
+  min-width: 0;
+}
+.advanced-stops {
+  border-left: 2px solid var(--mdh-border);
+  padding-left: 10px;
+  margin: 12px 0;
+}
+.advanced-computed {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+#advanced-review {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+#advanced-review h3 {
+  font-size: 17px;
+}
+#advanced-review h4 {
+  font-size: 15px;
+  margin-top: 14px;
+}
+#advanced-review p {
+  margin: 6px 0;
+}
+#advanced-gross {
+  font-weight: 600;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .advanced-block,
+  .advanced-row {
+    padding: 10px;
+  }
+  .advanced-actions .btnx,
+  .advanced-block .btnx {
+    min-height: 44px;
+  }
+  .advanced-stops {
+    padding-left: 6px;
+  }
+}
+
+#customer-match {
+  margin-top: 12px;
+}
+#customer-match ul {
+  padding-left: 20px;
+}
+#customer-match li {
+  margin-bottom: 6px;
+}
+#child-age-list {
+  margin-top: 10px;
+}
+.advanced-row-heading,
+.advanced-actions,
+#customer-match {
+  overflow-wrap: anywhere;
+}
+.advanced-block input[readonly] {
+  background: var(--mdh-surface);
+}
+#advanced-review:focus-visible {
+  outline: 3px solid var(--mdh-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .advanced-actions .btnx {
+    padding-inline: 9px;
+  }
+  .advanced-row-heading {
+    gap: 8px;
+  }
+}
+
+.advanced-actions button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#advanced-review {
+  scroll-margin-top: 88px;
+}

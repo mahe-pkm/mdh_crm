@@ -125,17 +125,56 @@ function dateOnly(value) {
 }
 function tripDates(record) {
   const travel = { start: dateOnly(record.start), end: dateOnly(record.end) };
+  const advanced = record.advanced;
+  const rows = (key) =>
+    Array.isArray(advanced?.[key])
+      ? advanced[key].filter((row) => row && typeof row === "object")
+      : [];
+  const hotelRows =
+    advanced?.version === 2
+      ? rows("hotel")
+      : [
+          { checkin: record.checkin, checkout: record.checkout },
+          ...rows("hotel"),
+        ];
   const hotel = {
-    start: dateOnly(record.checkin),
-    end: dateOnly(record.checkout),
+    start:
+      hotelRows
+        .map((row) => dateOnly(row.checkin))
+        .filter(Boolean)
+        .sort()[0] || "",
+    end:
+      hotelRows
+        .map((row) => dateOnly(row.checkout))
+        .filter(Boolean)
+        .sort()
+        .at(-1) || "",
   };
+  const datePart = (value) =>
+    dateOnly(typeof value === "string" ? value.split("T")[0] : "");
+  const activities = [
+    ...(advanced?.version === 2 ? [] : [record.activitydate]),
+    ...rows("activity").map((row) => row.date),
+  ]
+    .map(datePart)
+    .filter(Boolean)
+    .sort();
   const activity = {
-    start: dateOnly(
-      typeof record.activitydate === "string"
-        ? record.activitydate.split("T")[0]
-        : "",
-    ),
-    end: "",
+    start: activities[0] || "",
+    end: activities.length > 1 ? activities.at(-1) : "",
+  };
+  const cab = {
+    start:
+      rows("cab")
+        .map((row) => datePart(row.start))
+        .filter(Boolean)
+        .sort()[0] || "",
+    end:
+      rows("cab")
+        .map((row) => datePart(row.end))
+        .filter(Boolean)
+        .sort()
+        .at(-1) || "",
   };
   const empty = { start: "", end: "" };
   const selected = record.services;
@@ -144,6 +183,13 @@ function tripDates(record) {
   if (record.type === "Hotel Only") return active("hotel") ? hotel : empty;
   if (record.type === "Activity / Experience")
     return active("activity") ? activity : empty;
+  if (
+    record.type === "Cab Only" &&
+    (!active("travel") || !travel.start) &&
+    active("cab") &&
+    cab.start
+  )
+    return cab;
   if (record.type !== "Custom Package")
     return active("travel") ? travel : empty;
   if (active("travel") && travel.start) return travel;
@@ -151,6 +197,7 @@ function tripDates(record) {
     [
       ["hotel", hotel],
       ["activity", activity],
+      ["cab", cab],
     ]
       .filter(([service, dates]) => active(service) && dates.start)
       .map(([, dates]) => dates)
@@ -481,11 +528,41 @@ function accountSummary(rows) {
     )
     .join("")}</dl>`;
 }
+function normalizedPhone(value) {
+  return String(value ?? "").replace(/\D/g, "");
+}
+function localCustomerKeys(allRecords) {
+  const anchors = new Set(
+    allRecords
+      .filter((entry) => entry.customerChoice === "existing")
+      .map((entry) => entry.customerId),
+  );
+  const byPhone = new Map();
+  for (const entry of allRecords) {
+    const phone = normalizedPhone(entry.phone);
+    if (phone && anchors.has("customer:" + entry.id) && !byPhone.has(phone))
+      byPhone.set(phone, "customer:" + entry.id);
+  }
+  return new Map(
+    allRecords.map((entry) => {
+      const phone = normalizedPhone(entry.phone),
+        anchor = "customer:" + entry.id;
+      const key =
+        entry.customerId ||
+        (anchors.has(anchor)
+          ? anchor
+          : phone
+            ? byPhone.get(phone) || "phone:" + phone
+            : "booking:" + entry.id);
+      return [entry.id, key];
+    }),
+  );
+}
 function renderCustomers() {
   const groups = new Map();
+  const keys = localCustomerKeys(records);
   for (const record of records) {
-    const phone = String(record.phone || "").trim();
-    const key = phone ? "phone:" + phone : "booking:" + record.id;
+    const key = keys.get(record.id);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(record);
   }
@@ -798,7 +875,9 @@ function edit(id) {
       r.status === "Draft" ? "Draft booking" : "Local demo booking",
     ) +
     `<form id="booking" class="panel" novalidate><p id="form-feedback" class="form-feedback" role="alert" tabindex="-1" hidden></p>${section("01 · Customer information", f("name", "Customer name", "text", "required") + f("phone", "Mobile", "tel", "required") + f("whatsapp", "WhatsApp", "tel") + f("email", "Email", "email") + f("country", "Country") + select("source", "Booking source", ["", "WhatsApp", "Website", "Phone", "Instagram", "TripAdvisor", "Walk-in", "Referral", "Other"], r.source) + f("consultant", "Consultant"))}${section("02 · Booking type and passengers", select("type", "Booking type", types, r.type) + f("adults", "Adults", "number", 'min="1" required') + f("kids", "Kids", "number", 'min="0" required') + f("ages", "Child ages (comma separated)"))}${serviceOptions()}${section("03 · Travel details", f("start", "Pickup / travel date", "date") + f("end", "Drop / end date", "date") + f("pickup", "Pickup location") + f("drop", "Drop location") + f("route", "Route notes"), "travel")}${section("04 · Cab and transport", select("vehicle", "Vehicle category", ["Unallocated", "Sedan", "Ertiga", "Innova", "Innova Crysta", "Tempo Traveller"], r.vehicle) + f("driver", "Driver") + f("km", "KM allowance", "number", 'min="0"') + f("cabCharge", "Cab charge (₹)", "number", 'min="0" max="9999999999.99" step="0.01"'), "cab")}${section("05 · Hotel and accommodation", f("hotel", "Hotel / property") + f("checkin", "Check-in", "date") + f("checkout", "Check-out", "date") + f("rooms", "Rooms", "number", 'min="1"') + f("meal", "Meal plan"), "hotel")}${section("06 · Activities", f("activity", "Activity / experience") + f("activitydate", "Event date and time", "datetime-local"), "activity")}${section("07 · Itinerary", `<label>Day-wise plan<textarea name="itinerary" rows="4">${esc(r.itinerary)}</textarea></label><label class="check-option"><input type="checkbox" name="itineraryPending" ${r.itineraryPending ? "checked" : ""}> Itinerary pending</label>`, "itinerary")}${section("08 · Pricing and payments", select("mode", "Pricing mode", ["Package", "Itemized"], r.mode) + f("total", "Customer booking amount (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + f("paid", "Demo net paid (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + '<div>Balance / credit<h2 id="balance"></h2></div>')}${section("09 · Status and follow-up", select("status", "Status", r.status === "Draft" ? ["Draft", ...statuses] : statuses, r.status) + f("follow", "Next follow-up", "date") + f("reason", "Cancellation / lost reason") + f("cancellationDate", "Cancellation date", "date"))}${section("10 · Reminders and communication", f("reminder", "Reminder date", "date") + "<p>Live WhatsApp and email are disabled in this prototype.</p>")}${section("11 · Notes", `<label>Customer requests<textarea name="notes">${esc(r.notes)}</textarea></label><label>Internal notes<textarea name="internal">${esc(r.internal)}</textarea></label>`)}<div class="toolbar"><button class="btnx" type="submit">Save booking</button><button class="btnx secondary" type="button" id="save-draft">Save draft</button><button class="btnx secondary" type="button" onclick="go('Bookings')">Cancel</button></div></form>`;
+  MDHAdvanced.mount($("booking"), r);
   bindEditor(r, id);
+  MDHAdvanced.refresh();
   focusHeading();
 }
 const serviceSections = {
@@ -843,16 +922,23 @@ function requiredFields(form) {
   if (confirmationStatuses.includes(status.value)) {
     if (type.value === "Cab Only")
       Object.assign(required, {
-        start: "Enter the pickup or service date.",
-        cabCharge: "Enter the cab charge.",
+        ...(MDHAdvanced.hasCabStart()
+          ? {}
+          : { start: "Enter the pickup or service date." }),
+        ...(MDHAdvanced.usesChargeLines()
+          ? {}
+          : { cabCharge: "Enter the cab charge." }),
       });
-    if (type.value === "Hotel Only")
+    if (type.value === "Hotel Only" && MDHAdvanced.needsLegacyFields("hotel"))
       Object.assign(required, {
         hotel: "Enter the hotel or property.",
         checkin: "Enter the check-in date.",
         checkout: "Enter the check-out date.",
       });
-    if (type.value === "Activity / Experience")
+    if (
+      type.value === "Activity / Experience" &&
+      MDHAdvanced.needsLegacyFields("activity")
+    )
       Object.assign(required, {
         activity: "Enter the activity.",
         activitydate: "Enter the event date and time.",
@@ -862,7 +948,7 @@ function requiredFields(form) {
         start: "Enter the travel start date.",
         end: "Enter the travel end date.",
       });
-      if (!itineraryPending.checked)
+      if (!itineraryPending.checked && !MDHAdvanced.hasItinerary())
         required.itinerary = "Enter the itinerary or mark it pending.";
     }
   }
@@ -930,6 +1016,7 @@ function showServices(form, selected) {
   }
 }
 function containsData(section) {
+  if (MDHAdvanced.hasData(section.id)) return true;
   return [...section.querySelectorAll("[name]")].some((input) =>
     input.type === "checkbox"
       ? input.checked
@@ -1040,6 +1127,7 @@ function validation(form, record) {
     record.start &&
     record.end &&
     record.end < record.start &&
+    !record.dateOverrideReason?.trim() &&
     record.services.includes("travel")
   ) {
     flag("end", "The end date cannot precede the start date.");
@@ -1075,11 +1163,23 @@ function newDemoId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return "DEMO-" + [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+  const hex = Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  return (
+    "DEMO-" +
+    [
+      hex.slice(0, 8),
+      hex.slice(8, 12),
+      hex.slice(12, 16),
+      hex.slice(16, 20),
+      hex.slice(20),
+    ].join("-")
+  );
 }
 async function save(form, id, draft) {
   if (form.dataset.saving) return;
+  updateRequirements(form);
   clearValidation(form);
   const record = Object.fromEntries(
     [...new FormData(form)].map(([key, value]) => [key, value.trim()]),
@@ -1087,9 +1187,11 @@ async function save(form, id, draft) {
   record.services = selectedServices(form);
   record.itineraryPending = form.elements.itineraryPending.checked;
   if (!draft && !validation(form, record)) return;
-  const invalidNumber = [...form.querySelectorAll('input[type="number"]')].find(
-    (field) => !field.closest("[hidden]") && field.validity.badInput,
-  );
+  MDHAdvanced.collect(record);
+  if (!MDHAdvanced.validate(record, draft)) return;
+  const invalidNumber = [
+    ...form.querySelectorAll('input[type="number"][name]'),
+  ].find((field) => !field.closest("[hidden]") && field.validity.badInput);
   if (invalidNumber) {
     const section = invalidNumber.closest("details");
     if (section && !section.hidden) section.open = true;

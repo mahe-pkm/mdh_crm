@@ -71,9 +71,11 @@ def set_details(page, category):
         field(page,"hotel").fill("Synthetic Hotel")
         field(page,"checkin").fill("2026-12-03")
         field(page,"checkout").fill("2026-12-05")
+        field(page,"rooms").fill("1")
     if "activity" in visible:
         field(page,"activity").fill("Synthetic Nature Walk")
         field(page,"activitydate").fill("2026-12-04T10:00")
+        page.locator("[data-advanced-kind=activity] [data-advanced-field=participants]").first.fill("2")
     if "itinerary" in visible:
         field(page,"itinerary").fill("Day 1: Synthetic transfer")
     return visible

@@ -1,11 +1,13 @@
 # Agent Relay
 
-- Active task ID: MDH-01D-CLOSURE
-- Current milestone: Phase 01D closure
+- Active task ID: MDH-01E-CLOSURE
+- Current milestone: Phase 01E closure
 - Current write owner: NONE
 - Task status: APPROVED
-- Baseline Git commit: Initial commit carrying this record. The generated handoff inventory records the exact SHA.
-- Scope: Final browser verification, local baseline, and source/specification handoff
-- Tests: 6 Edge/Chrome select cases, 22 original browser cases and 10 targeted cases passed. Original archive verified.
+- Baseline Git commit: Initial Phase 01E checkpoint carrying this record. The package inventory and closure verification record the exact SHA.
+- Outcome: MDH_PHASE01E_BASELINE_READY
+- Scope: Two owner-approved corrections, regression, local checkpoint and source handoff
+- Tests: 40 browser cases and 19 math assertions passed. Original archive, local and LAN previews checked.
+- Evidence: reports/PHASE-01E-CLOSURE-REPORT.md and reports/evidence/phase-01e-closure/
 - Outstanding blockers: None for closure
-- Next action: Owner review of the Phase 01E source handoff and separate approval before implementation
+- Next action: Owner review of the proposed Phase 01F module sequence. Separate approval is required to implement it.

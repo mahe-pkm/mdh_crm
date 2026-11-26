@@ -32,3 +32,11 @@ QA-001 through QA-009 passed Codex verification. The next recommended review is 
 ## Local baseline checkpoint
 
 Phase 01D is closed on the initial local Git baseline. The owner can now review the Phase 01E source handoff. Advanced editor work stays pending separate approval.
+
+## Phase 01E checkpoint
+
+Advanced editor integration and local acceptance are complete. Review the focused Antigravity QA task before authorizing further work. Phase 01F and production integrations remain separate.
+
+## Phase 01E closure checkpoint
+
+Phase 01E is closed at the local checkpoint. The Phase 01F source handoff proposes register/detail/customer history first, then catalogues and calendar/follow-up views, then synthetic finance/reporting and communications/document previews. Proceed only after owner approval.
