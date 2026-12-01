@@ -46,10 +46,10 @@ aside h2 {
 aside small {
   color: #c4dfce;
 }
-nav {
+#nav {
   margin-top: 25px;
 }
-nav button {
+#nav button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -62,8 +62,8 @@ nav button {
   border-radius: 7px;
   margin: 2px 0;
 }
-nav button.active,
-nav button:hover {
+#nav button.active,
+#nav button:hover {
   background: #ffffff22;
   color: white;
 }
@@ -519,7 +519,7 @@ main {
 .panel {
   max-width: 100%;
 }
-nav svg {
+#nav svg {
   width: 17px;
   height: 17px;
   flex: 0 0 17px;
@@ -529,7 +529,7 @@ nav svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-nav button:focus-visible {
+#nav button:focus-visible {
   outline-color: #b5e1c7;
   outline-offset: -3px;
 }
@@ -769,3 +769,96 @@ select {
     border: 1px solid currentColor;
   }
 }
+
+/* Shared workspace refinements. */
+#nav .nav-divider {
+  margin-top: 8px;
+}
+#nav .nav-divider::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: -5px 12px auto;
+  border-top: 1px solid #ffffff38;
+}
+#nav .nav-divider { position: relative; }
+.btnx:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.catalogue-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.catalogue-heading h2 { margin: 0; }
+.table-money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#booking .fields { align-items: end; }
+#booking [name="cabCharge"], #booking [name="km"], #booking [name="adults"], #booking [name="kids"],
+#booking [data-child-age], #booking input[name^="childAge"] {
+  max-width: 14rem;
+}
+#booking .booking-section-nav,
+#booking .booking-actions {
+  position: sticky;
+  z-index: 2;
+  background: white;
+  border: 1px solid var(--mdh-border);
+  box-shadow: 0 3px 12px #174d3712;
+  border-radius: 8px;
+  padding: 8px;
+}
+#booking .booking-section-nav { top: var(--mobile-header-height, 72px); }
+#booking .booking-actions {
+  bottom: 0;
+  margin: 12px 0 0;
+}
+.booking-section-links {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.booking-section-links button {
+  color: var(--mdh-primary);
+  background: var(--mdh-pale);
+  border: 1px solid var(--mdh-border);
+  border-radius: 4px;
+  padding: 5px 9px;
+}
+.booking-section-picker { display: none; }
+.booking-change-state {
+  flex-basis: 100%;
+  color: var(--mdh-primary);
+  font-size: .82rem;
+  font-weight: 700;
+}
+#booking :is(input, select, textarea, summary, button, [tabindex]) {
+  scroll-margin-top: calc(var(--mobile-header-height, 72px) + var(--booking-nav-height, 60px) + 12px);
+  scroll-margin-bottom: calc(var(--booking-actions-height, 65px) + 12px);
+}
+@media (max-width: 800px) {
+  .booking-section-picker { display: block; }
+  .booking-section-links { display: none; }
+  #booking .booking-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #booking .booking-actions .btnx { min-height: 44px; padding-inline: 5px; }
+  .booking-change-state { grid-column: 1 / -1; }
+}
+
+#booking-reset-dialog {
+  width: min(420px, calc(100% - 32px));
+  border: 1px solid var(--mdh-border);
+  border-radius: 8px;
+  padding: 20px;
+}
+#booking-reset-dialog::backdrop { background: #152a23a0; }
+#booking-reset-dialog .toolbar { justify-content: flex-end; margin-bottom: 0; }

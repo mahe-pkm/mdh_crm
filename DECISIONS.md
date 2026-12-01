@@ -109,3 +109,7 @@ Use protected booking projections, local A4 demo printing, explicit session temp
 ## Phase 01F-D closure
 
 Separate frontend defects from approved scope limits, owner decisions and deferred authenticated backend work in master QA.
+
+## Phase 01G
+
+Keep the pinned sightseeing records and original artwork. Withhold the mismatched Mattupetty description until owner editorial approval. Driver variables remain unavailable without approved authority. Continue to treat official documents, communications and authentication as deferred.

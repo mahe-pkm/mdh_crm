@@ -1,10 +1,11 @@
 # Agent Relay
 
-- Active task ID: MDH-01FD-CLOSURE
+- Active task ID: MDH-01G
 - Current write owner: NONE
 - Task status: AWAITING_OWNER_APPROVAL
-- Baseline Git commit: The local closure commit containing this record.
-- Outcome: MDH_PHASE01FD_BASELINE_READY_WITH_WARNINGS
-- Independent QA: MDH_PHASE01FD_QA_APPROVED with zero P0–P3 defects.
-- Verification: 47/47 logic checks and original archive integrity passed.
-- Next action: Owner approval for reports/ANTIGRAVITY-PHASE01G-MASTER-QA-TASK.md. LAN deferred.
+- Baseline Git commit: e87cd0e89ec94e0684ab36cdf7f97e28765e6c26
+- Outcome: MDH_PHASE01G_CORRECTIONS_READY
+- Verification: 315 logic/math checks and 171 final served-site checks. A4 and both source archives verified.
+- Evidence: reports/evidence/codex/phase01g/
+- Recovery: reports/evidence/codex/phase01g/before-correction.zip
+- Next action: Owner approval for independent final revalidation. LAN deferred.

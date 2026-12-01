@@ -16,6 +16,7 @@ const MDHDocuments = (() => {
     typeof module !== "undefined" && module.exports
       ? require("./operations-calendar.js")
       : MDHOps;
+  const display = typeof module !== 'undefined' && module.exports ? require('./presentation.js') : MDHPresentation;
   const text = (v) => String(v ?? "").trim();
   const h = (v) =>
     String(v ?? "").replace(
@@ -38,7 +39,7 @@ const MDHDocuments = (() => {
   const confirmed = (r) =>
     ["Confirmed", "Advance paid", "On trip", "Completed"].includes(r.status);
   const active = (r) => !["Cancelled", "Lost", "Draft"].includes(r.status);
-  const dates = (d) => [d?.start, d?.end].filter(Boolean).join(" to ");
+  const dates = (d) => [d?.start, d?.end].filter(Boolean).map(display.date).join(" to ");
   const kinds = {
     itinerary: "Travel itinerary",
     quotation: "Quotation",
@@ -115,7 +116,7 @@ const MDHDocuments = (() => {
       .join("")}</dl>`;
   const rows = (name, values, keys) =>
     values.length
-      ? `<section><h3>${h(name)}</h3>${values.map((v) => fields(keys.map(([key, label]) => [label, v[key]]))).join("")}</section>`
+      ? `<section><h3>${h(name)}</h3>${values.map((v) => fields(keys.map(([key, label]) => [label, key === 'meal' ? display.meal(v[key]) : display.date(v[key])]))).join("")}</section>`
       : "";
   const terms = (name, items) =>
     items.length
@@ -133,7 +134,7 @@ const MDHDocuments = (() => {
       ["Booking reference", p.reference],
       ["Customer", p.name],
       ["Booking category", p.type],
-      ["Recorded status", p.status],
+      ...(kind === "driver" ? [["Recorded status", p.status]] : []),
       ["Travel dates", p.travel],
       [
         "Guests",
@@ -146,7 +147,7 @@ const MDHDocuments = (() => {
         fields([
           ["Booking reference", p.reference],
           ["Customer", p.name],
-          ["Receipt date", p.receipt.date],
+          ["Receipt date", display.date(p.receipt.date)],
           ["Payment method", p.receipt.method],
           ["Recorded receipt", currency(p.receipt.paise)],
         ]) +
@@ -193,13 +194,14 @@ const MDHDocuments = (() => {
         terms("Exclusions", p.exclusions) +
         `<section><h3>Recorded booking amounts</h3>${fields([
           ["Booking amount", currency(p.total)],
-          ["Recorded paid", currency(p.paid)],
+          ["Amount paid", currency(p.paid)],
           ["Outstanding", currency(p.due)],
           ["Customer credit", currency(p.credit)],
         ])}</section>`;
     return `<article class="doc-paper">${notice}<div class="doc-brand"><img src="assets/itinerary-brand/logo.webp" alt="Munnar Dreams Holidays"><div><strong>Munnar Dreams Holidays</strong><h2>${h(kinds[kind])}</h2></div></div>${body}</article>`;
   }
   const allowed = new Set(ref.templates.flatMap((x) => x.variables));
+  const restricted = new Set(["driver_name", "driver_phone"]);
   function merge(input, values) {
     const missing = new Set(),
       unknown = new Set();
@@ -207,6 +209,7 @@ const MDHDocuments = (() => {
     const tokens = /\{\{([^{}]*)\}\}/g;
     const output = source.replace(tokens, (_, raw) => {
       const k = raw.trim();
+      if (restricted.has(k)) return "[Unavailable: driver sharing requires approval]";
       if (!allowed.has(k)) {
         unknown.add(k);
         return `[Unknown: ${k}]`;
@@ -235,7 +238,7 @@ const MDHDocuments = (() => {
     )
       return "A positive balance and explicit valid due date are required.";
     if (t.key === "driver_details_whatsapp")
-      return "Driver contact sharing requires approved recipient and permission rules; deferred.";
+      return "Driver details draft unavailable. Sharing the driver name or phone is deferred until recipient authority is approved.";
     if (t.category === "post_trip" && r.status !== "Completed")
       return "Post-trip draft requires a completed booking.";
     return "";
@@ -281,7 +284,15 @@ const MDHDocuments = (() => {
     "Saved bookings changed in another tab. Reopen this module to refresh before preparing another draft.";
   let stale = false;
   let settings = { phone: "", email: "", review: "" },
-    templates = ref.templates.map((t) => ({ ...t, enabled: true }));
+    templates = ref.templates.map((t) => ({
+      ...t,
+      enabled: true,
+      body: t.body
+        .replace("The quotation is subject to the stated validity and availability.", "Please confirm the arrangements and availability with us.")
+        .replace("Total Package:", "Total amount:")
+        .replace("Advance Paid:", "Amount paid:")
+        .replace("Destination: {{drop_location}}", "Drop-off: {{drop_location}}"),
+    }));
   const opt = (v, l, sel = false) =>
     `<option value="${h(v)}"${sel ? " selected" : ""}>${h(l)}</option>`;
   const selector = (name, label, opts) =>
@@ -291,7 +302,7 @@ const MDHDocuments = (() => {
   const area = (name, label, v) =>
     `<label>${h(label)}<textarea name="${name}" rows="7" maxlength="6000">${h(v)}</textarea></label>`;
   const button = (label, extra = "") =>
-    `<button type="button" class="btnx secondary" ${extra}>${h(label)}</button>`;
+    `<button type="button" class="btnx${extra.includes('="preview"') || extra.includes('="message"') ? "" : " secondary"}" ${extra}>${h(label)}</button>`;
   const picker = (rows) =>
     selector(
       "doc-booking",
@@ -344,7 +355,7 @@ const MDHDocuments = (() => {
           ),
         ]) || "<p>No staff references recorded.</p>"
       }</section>${roleMatrix()}`;
-    return `<section class="panel"><h2>Organization draft settings</h2><p>Munnar Dreams Holidays · Existing source logo for local preview; owner asset approval pending. Only fictional contact values. Settings remain in this browser session until reload; no live recipients or issued documents.</p><form id="doc-settings">${input("phone", "Demo company phone", settings.phone)}${input("email", "Demo company email", settings.email, "email")}${input("review", "Demo review URL (text only)", settings.review)}<button class="btnx" type="submit">Apply session settings</button><p id="doc-feedback" role="status"></p></form><p>INR · Asia/Kolkata · Tax, bank information, terms, numbering, retention and official contact approval are pending.</p></section>`;
+    return `<section class="panel"><h2>Organisation draft settings</h2><p>Munnar Dreams Holidays · Existing source logo for local preview; owner asset approval pending. Only fictional contact values. Settings remain in this browser session until reload; no live recipients or issued documents.</p><form id="doc-settings">${input("phone", "Company phone", settings.phone)}${input("email", "Company email", settings.email, "email")}${input("review", "Review URL (text only)", settings.review)}<button class="btnx" type="submit">Apply session settings</button><p id="doc-feedback" role="status"></p></form><p>INR · Asia/Kolkata · Tax, bank information, terms, numbering, retention and official contact approval are pending.</p></section>`;
   }
   function feedback(s) {
     const e = document.getElementById("doc-feedback");
@@ -367,7 +378,7 @@ const MDHDocuments = (() => {
     if (!f) return;
     const t = templates.find((v) => v.key === f.elements["msg-template"].value);
     $("msg-editor").innerHTML =
-      `<p>${h(t.category)} · ${h(t.channel)} · English</p>${input("msg-name", "Display name", t.name)}${t.channel === "email" ? input("msg-subject", "Template subject", t.subject) : ""}${area("msg-body", "Template body", t.body)}<label class="check-option"><input type="checkbox" name="msg-enabled" ${t.enabled ? "checked" : ""}> Active for session drafts</label><details><summary>Supported variables</summary><p>${[...allowed].map((k) => h("{{" + k + "}}")).join(" · ")}</p></details><div class="toolbar">${button("Apply session template", 'data-doc-action="save-template"')}${button("Prepare editable draft", 'data-doc-action="message"' + (stale ? " disabled" : ""))}</div>`;
+      `<p>${h(display.label(t.category))} · ${h(t.channel === "email" ? "Email" : "WhatsApp")} · English</p>${input("msg-name", "Display name", t.name)}${t.channel === "email" ? input("msg-subject", "Template subject", t.subject) : ""}${area("msg-body", "Template body", t.body)}<label class="check-option"><input type="checkbox" name="msg-enabled" ${t.enabled ? "checked" : ""}> Active for session drafts</label><details><summary>Supported variables</summary><p>Driver name and phone are unavailable until sharing is approved.</p><p>${[...allowed].map((k) => h("{{" + k + "}}")).join(" · ")}</p></details><div class="toolbar">${button("Apply session template", 'data-doc-action="save-template"')}${button("Prepare editable draft", 'data-doc-action="message"' + (stale ? " disabled" : ""))}</div>`;
   }
   function refreshReceipt() {
     const f = $("doc-form") || $("msg-form");

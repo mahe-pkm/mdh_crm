@@ -112,7 +112,7 @@ const MDHFinance = (() => {
     if (
       !validPaise(safeSum([f.openingPaise, ...f.receipts.map((x) => x.paise)]))
     )
-      fail("Recorded paid exceeds supported range.");
+      fail("The amount paid exceeds the supported range.");
     return f;
   }
   function project(r) {
@@ -181,7 +181,7 @@ const MDHFinance = (() => {
       const supplier = String(input.supplier || "").trim(),
         link = String(input.estimateKey || "");
       if (input.payable === true && !supplier)
-        fail("Enter a supplier for the explicit obligation.");
+        fail("Enter the supplier for this amount due.");
       entry = {
         ...base,
         category: input.category,
@@ -394,7 +394,7 @@ const MDHFinance = (() => {
       ["Explicit obligations", a.obligation],
       ["Supplier settlements", a.settled],
       ["Remaining payable", a.payable],
-    ])}<p class="muted">Estimates and expenses are separate, not additive. Known estimate coverage only; missing hotel/transport estimates: ${a.missing}. Activity and other costs may be unrecorded. No recognized profit is calculated.</p>${es.length ? `<h3 id="fin-estimate-title">Estimate reconciliation references</h3><div class="fin-scroll" role="region" tabindex="0" aria-labelledby="fin-estimate-title"><table class="fin-table"><thead><tr><th>Allocation</th><th>Current estimate</th><th>Linked recorded expenses</th></tr></thead><tbody>${es.map((x) => `<tr><td>${h(x.label)}</td><td>${x.paise === null ? "Not recorded" : m(x.paise)}</td><td>${m(safeSum(f.expenses.filter((e) => e.estimateKey === x.key).map((e) => e.paise)))}</td></tr>`).join("")}</tbody></table></div><p class="muted">Linked amounts show evidence for reconciliation, not automatic replacement or approval of an estimate.</p>` : ""}<div class="toolbar">${[
+    ])}<p class="muted">Estimates and expenses are separate, not additive. Known estimate coverage only; missing hotel/transport estimates: ${a.missing}. Activity and other costs may be unrecorded. No recognised profit is calculated.</p>${es.length ? `<h3 id="fin-estimate-title">Estimate reconciliation references</h3><div class="fin-scroll" role="region" tabindex="0" aria-labelledby="fin-estimate-title"><table class="fin-table"><thead><tr><th>Allocation</th><th>Current estimate</th><th>Linked recorded expenses</th></tr></thead><tbody>${es.map((x) => `<tr><td>${h(x.label)}</td><td>${x.paise === null ? "Not recorded" : m(x.paise)}</td><td>${m(safeSum(f.expenses.filter((e) => e.estimateKey === x.key).map((e) => e.paise)))}</td></tr>`).join("")}</tbody></table></div><p class="muted">Linked amounts show evidence for reconciliation, not automatic replacement or approval of an estimate.</p>` : ""}<div class="toolbar">${[
       ["receipt", "Record receipt"],
       ["expense", "Record expense"],
       ["settlement", "Record supplier settlement"],
@@ -405,7 +405,7 @@ const MDHFinance = (() => {
       )
       .join(
         "",
-      )}</div><form id="fin-form" class="fin-form"><p class="muted">${kind === "receipt" ? "Record a new receipt not already included in the opening balance." : kind === "expense" ? "Record an internal cost. Mark a payable only when explicitly recording a supplier obligation." : "Record payment against an existing explicit obligation."}</p>${!r.finance ? '<p class="muted">The first saved entry preserves the existing paid figure as an undated, unreconciled opening amount and locks manual editing of that figure in the booking editor.</p>' : ""}<div class="fields">${input("amount", "Amount (₹)", "number", "", 'min="0.01" max="9999999999.99" step="0.01" required')}${input("date", "Transaction date", "date", "", "required")}${
+      )}</div><form id="fin-form" class="fin-form"><p class="muted">${kind === "receipt" ? "Record a new receipt not already included in the opening balance." : kind === "expense" ? "Record an internal cost. Select the supplier amount due only if you are recording an amount owed." : "Record a payment against an existing supplier amount due."}</p>${!r.finance ? '<p class="muted">The first saved entry preserves the existing paid figure as an undated, unreconciled opening amount and locks manual editing of that figure in the booking editor.</p>' : ""}<div class="fields">${input("amount", "Amount (₹)", "number", "", 'min="0.01" max="9999999999.99" step="0.01" required')}${input("date", "Transaction date", "date", "", "required")}${
       kind === "expense"
         ? selectField(
             "category",
@@ -441,7 +441,7 @@ const MDHFinance = (() => {
                   ]),
               ])
             : "")
-    }${input("reference", "Reference")}${input("notes", "Private notes")}</div>${kind === "receipt" ? '<label class="check-option"><input name="confirmed" type="checkbox" required> This is a new synthetic receipt, not included in legacy paid.</label>' : ""}${!r.finance ? '<label class="check-option"><input name="openingAck" type="checkbox" required> Preserve the legacy paid figure as an undated opening amount for this demo.</label>' : ""}<p role="alert" id="fin-error" tabindex="-1" hidden></p><button class="btnx" type="submit">Save demo entry</button> <button class="btnx secondary" type="button" data-fin-cancel>Clear entry</button></form><h3 id="fin-history-title">Recorded entry history</h3><div class="fin-scroll" role="region" tabindex="0" aria-labelledby="fin-history-title"><table class="fin-table"><thead><tr><th>Date</th><th>Kind</th><th>Amount</th><th>Method</th><th>Reference / supplier</th><th>Private notes</th></tr></thead><tbody>${[...f.receipts, ...f.expenses, ...f.settlements].map((x) => `<tr><td>${h(x.date)}</td><td>${h(x.kind)}${x.category ? " · " + h(x.category) : ""}${x.payable ? " · obligation" : ""}${x.expenseId ? " · " + h(x.expenseId) : ""}</td><td class="fin-money">${m(x.paise)}</td><td>${h(x.method || "—")}</td><td>${h(x.reference)} ${h(x.supplier || "")}${x.estimateKey ? `<br>Estimate: ${h(x.estimateKey)} · ${x.estimateAtEntryPaise === null ? "unknown" : m(x.estimateAtEntryPaise)}` : ""}</td><td>${h(x.notes)}</td></tr>`).join("") || '<tr><td colspan="6">No dated entries.</td></tr>'}</tbody></table></div>`;
+    }${input("reference", "Reference")}${input("notes", "Private notes")}</div>${kind === "receipt" ? '<label class="check-option"><input name="confirmed" type="checkbox" required> This is a new synthetic receipt, not included in legacy paid.</label>' : ""}${!r.finance ? '<label class="check-option"><input name="openingAck" type="checkbox" required> Preserve the legacy paid figure as an undated opening amount for this demo.</label>' : ""}<p role="alert" id="fin-error" tabindex="-1" hidden></p><button class="btnx" type="submit">Save entry</button> <button class="btnx secondary" type="button" data-fin-cancel>Clear entry</button></form><h3 id="fin-history-title">Recorded entry history</h3><div class="fin-scroll" role="region" tabindex="0" aria-labelledby="fin-history-title"><table class="fin-table"><thead><tr><th>Date</th><th>Kind</th><th>Amount</th><th>Method</th><th>Reference / supplier</th><th>Private notes</th></tr></thead><tbody>${[...f.receipts, ...f.expenses, ...f.settlements].map((x) => `<tr><td>${h(x.date)}</td><td>${h(MDHPresentation.label(x.kind))}${x.category ? " · " + h(x.category) : ""}${x.payable ? " · obligation" : ""}${x.expenseId ? " · " + h(x.expenseId) : ""}</td><td class="fin-money">${m(x.paise)}</td><td>${h(x.method || "—")}</td><td>${h(x.reference)} ${h(x.supplier || "")}${x.estimateKey ? `<br>Estimate: ${h(x.estimateKey)} · ${x.estimateAtEntryPaise === null ? "unknown" : m(x.estimateAtEntryPaise)}` : ""}</td><td>${h(x.notes)}</td></tr>`).join("") || '<tr><td colspan="6">No dated entries.</td></tr>'}</tbody></table></div>`;
   }
   const bookingCols = [
     ["reference", "Booking"],
@@ -514,7 +514,7 @@ const MDHFinance = (() => {
               ["Recorded expenses", sum("expense")],
               ["Payable", sum("payable")],
             ])
-      }<div class="toolbar"><strong role="status">${rr.length} matching records</strong><button type="button" class="btnx secondary" data-fin-export>Export filtered finance CSV</button></div><div class="fin-scroll" role="region" tabindex="0" aria-label="Filtered finance results"><table class="fin-table"><thead><tr>${cols.map((c) => `<th scope="col">${h(c.label)}</th>`).join("")}</tr></thead><tbody>${rr.map((r) => `<tr>${cols.map((c) => `<td${c.money ? ' class="fin-money"' : ""}>${c.money ? m(r[c.key]) : h(r[c.key])}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}">No matching records.</td></tr>`}</tbody></table></div>`;
+      }<div class="toolbar"><strong role="status">${MDHPresentation.count(rr.length, "matching record")}</strong><button type="button" class="btnx secondary" data-fin-export>Export filtered finance CSV</button></div><div class="fin-scroll" role="region" tabindex="0" aria-label="Filtered finance results"><table class="fin-table"><thead><tr>${cols.map((c) => `<th scope="col"${c.money ? ' class="fin-money"' : ""}>${h(c.label)}</th>`).join("")}</tr></thead><tbody>${rr.map((r) => `<tr>${cols.map((c) => `<td${c.money ? ' class="fin-money"' : ""}>${c.money ? m(r[c.key]) : h(c.key === "kind" ? MDHPresentation.label(r[c.key]) : r[c.key])}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}">No matching records.</td></tr>`}</tbody></table></div>`;
     } catch (e) {
       return `<p role="alert">${h(e.message)}</p>`;
     }

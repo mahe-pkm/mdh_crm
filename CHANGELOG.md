@@ -101,3 +101,7 @@ Integrated and verified Document Centre, communication drafts, session settings 
 ## Phase 01F-D closure
 
 Closed independently validated documents, communications and administration; prepared master quality audit materials.
+
+## Phase 01G
+
+Completed the consolidated frontend correction round. Added sticky editor actions, usable narrow calendar targets, consistent reports, and customer-safe document and template wording.

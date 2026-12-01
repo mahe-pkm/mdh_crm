@@ -195,3 +195,28 @@
     display: inline-flex;
   }
 }
+
+.ops-date-nav { align-items: end; }
+.ops-date-nav h2 { align-self: center; }
+.ops-grid-scroll { overflow-x: auto; max-width: 100%; }
+.ops-grid-scroll:focus-visible { outline: 3px solid var(--mdh-focus); }
+.ops-filters { align-items: end; }
+.ops-filters .check-option {
+  align-self: end;
+  min-height: var(--control-height);
+  margin: 0;
+}
+.ops-followup-filters { align-items: end; }
+.ops-followup-filters label .select-control { margin-top: 4px; }
+@media (max-width: 420px) {
+  .ops-grid {
+    grid-template-columns: repeat(7, minmax(44px, 1fr));
+    min-width: 314px;
+  }
+  .ops-calendar .ops-grid-agenda { margin-top: 8px; }
+}
+
+.ops-grid-hint { display: none; }
+@media (max-width: 359px) {
+  .ops-grid-hint { display: block; margin: 8px 0 0; }
+}

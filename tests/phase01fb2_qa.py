@@ -27,10 +27,10 @@ def master(page):
     van=next(x for x in db['vehicles'] if x['name']=='Synthetic Test Van')
     page.once('dialog',lambda d:d.accept())
     page.locator(f'[data-transport-toggle="{van["id"]}"]').click()
-    expect(page.locator('.transport-cards article').filter(has_text='Synthetic Test Van')).to_contain_text('archived')
+    expect(page.locator('.transport-cards article').filter(has_text='Synthetic Test Van')).to_contain_text('Archived')
     page.once('dialog',lambda d:d.accept())
     page.locator(f'[data-transport-toggle="{van["id"]}"]').click()
-    expect(page.locator('.transport-cards article').filter(has_text='Synthetic Test Van')).to_contain_text('inactive')
+    expect(page.locator('.transport-cards article').filter(has_text='Synthetic Test Van')).to_contain_text('Inactive')
     page.reload();qa.nav(page,'Vehicles')
     assert page.evaluate('(key)=>JSON.parse(localStorage.getItem(key))',KEY)['vehicles'][-1]['id']==van['id']
     qa.nav(page,'Drivers');expect(page.locator('.transport-cards')).to_contain_text('Demo Driver A')
@@ -168,8 +168,8 @@ def failed_master_write(page):
     expect(qa.button(page,"Reset sample data")).to_have_accessible_description(
         "Reset restores the sample bookings and removes changes to those bookings, including synthetic financial entries. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept."
     )
-    page.once("dialog", lambda dialog:dialog.accept())
     qa.button(page,"Reset sample data").click()
+    page.get_by_role("button",name="Reset bookings",exact=True).click()
     expect(page.locator("#toast")).to_contain_text("Sample data restored")
     assert page.evaluate("(key)=>localStorage.getItem(key)", KEY) == before
 

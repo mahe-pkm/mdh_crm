@@ -392,7 +392,7 @@ const MDHHotels = (() => {
   const select = (name, label, content) =>
     `<label>${html(label)}<span class="select-control"><select name="${name}">${content}</select></span></label>`;
   const btn = (action, label, value = "") =>
-    `<button type="button" class="btnx secondary" data-hotel-action="${action}" data-hotel-id="${html(value)}">${label}</button>`;
+    `<button type="button" class="btnx${action === "add-hotel" ? "" : " secondary"}" data-hotel-action="${action}" data-hotel-id="${html(value)}">${label}</button>`;
   let selected = "",
     query = "",
     dest = "",
@@ -412,7 +412,7 @@ const MDHHotels = (() => {
           (hotel) => `
       <article class="advanced-row">
         <h3>${html(hotel.name)}</h3>
-        <p>${html(hotel.destination)} · ${html(hotel.category)} · ${hotel.active ? "Active" : "Archived"}</p>
+        <p>${html(hotel.destination)} · ${html(hotel.category)} · ${MDHPresentation.badge(hotel.active ? "active" : "archived", html)}</p>
         <p class="muted">Room categories: ${c.rooms.filter((room) => room.hotelId === hotel.id).length}</p>
         ${btn("open", "Manage", hotel.id)}
       </article>`,
@@ -425,7 +425,7 @@ const MDHHotels = (() => {
     return `
       <article class="advanced-row">
         <strong>${html(room.name)}</strong>
-        <p>Max ${html(room.maxGuests)} guests · Reference inventory ${html(room.inventory ?? "unknown")} · ${room.active ? "Active" : "Archived"}</p>
+        <p>Max ${html(room.maxGuests)} guests · Reference inventory ${html(room.inventory ?? "unknown")} · ${MDHPresentation.badge(room.active ? "active" : "archived", html)}</p>
         ${btn("edit-room", "Edit room", room.id)}
         ${btn("toggle-room", room.active ? "Archive room" : "Restore room", room.id)}
       </article>`;
@@ -462,7 +462,7 @@ const MDHHotels = (() => {
         <p>B2B ${rupees(rate.basePaise)} / room / night · Tax ${html(rate.tax)}<br>Rack ${optionalMoney(rate.rackPaise)}</p>
         <p>Extra adult ${optionalMoney(rate.adultPaise)} · Child with bed ${optionalMoney(rate.childBedPaise)} · Child without bed ${optionalMoney(rate.childNoBedPaise)}</p>
         ${rate.supplementPaise > 0 ? `<p>Supplement ${rupees(rate.supplementPaise)} per ${html(rate.supplementBasis)} per night, ${html(rate.supplementFrom)} to ${html(rate.supplementTo)}</p>` : ""}
-        <p>${html(rate.status)}${rate.to < asOf ? " · Historical" : ""}${predecessor ? ` · Based on ${html(predecessor.label)}` : ""}</p>
+        <p>${MDHPresentation.badge(rate.status, html)}${rate.to < asOf ? " · Historical" : ""}${predecessor ? ` · Based on ${html(predecessor.label)}` : ""}</p>
         ${actions.join(" ")}
       </article>`;
   }
@@ -533,7 +533,7 @@ const MDHHotels = (() => {
       fields =
         input(
           "name",
-          "Fictional property name",
+          "Property name",
           data.name,
           "text",
           'required maxlength="120"',
@@ -1030,7 +1030,7 @@ const MDHHotels = (() => {
           ? "Allocation or cost changed. Apply a new rate or record a manual decision before confirmation."
           : status === "manual-recorded"
             ? `Manual demo estimate ${rupees(r.hotelManualDecision.effectivePaise)} · reason recorded.`
-            : `Saved demo estimate ${rupees(r.hotelRateSnapshot.effectivePaise)} · ${nights.length} nights · historical rate versions preserved.`;
+            : `Saved demo estimate ${rupees(r.hotelRateSnapshot.effectivePaise)} · ${MDHPresentation.count(nights.length, "night")} · historical rate versions preserved.`;
     if (node.textContent !== message) node.textContent = message;
   }
   function setIdentity(r, h, room, meal) {
@@ -1134,7 +1134,7 @@ const MDHHotels = (() => {
       const presentEstimate = () => {
         estimates.set(container, v);
         container.querySelector('[data-hotel-book="apply"]').disabled = false;
-        node.innerHTML = `<strong>${rupees(v.totalPaise)} · ${v.nights.length} nights</strong>${nightlyBreakdown(v)}`;
+        node.innerHTML = `<strong>${rupees(v.totalPaise)} · ${MDHPresentation.count(v.nights.length, "night")}</strong>${nightlyBreakdown(v)}`;
       };
       if (a === "estimate") {
         presentEstimate();

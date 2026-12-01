@@ -98,3 +98,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+#fin-report .fin-table th,
+#fin-report .fin-table td {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.fin-table .fin-money { text-align: right; }
+#fin-report .fin-table th.fin-money { text-align: right; }

@@ -1,3 +1,3 @@
-# Phase 01F-D closure
+# Phase 01G
 
-Read reports/ANTIGRAVITY-PHASE01G-MASTER-QA-TASK.md, reports/PHASE-01G-ROUTE-INVENTORY.md, reports/PHASE-01G-SPECIFICATION-COVERAGE.md and reports/PHASE-01FD-CLOSURE-REPORT.md. Agent Relay ownership is NONE.
+Start with reports/PHASE-01G-CORRECTION-REPORT.md, reports/PHASE-01G-DEFECT-CLOSURE-MATRIX.md and reports/ANTIGRAVITY-PHASE01G-FINAL-REVALIDATION-TASK.md. Owner editorial approval remains open. Keep revalidation read-only and synthetic after approval.

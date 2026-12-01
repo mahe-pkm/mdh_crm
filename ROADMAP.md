@@ -94,3 +94,7 @@ Phase 01F-D passed local acceptance. Independent QA awaits owner approval. Phase
 ## Phase 01F-D closure
 
 Phase 01G read-only master frontend QA awaits owner approval.
+
+## Phase 01G
+
+The local correction round is complete. Final independent revalidation awaits approval before any later milestone.

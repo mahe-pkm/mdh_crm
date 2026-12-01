@@ -273,7 +273,7 @@ const MDHAdvanced = (() => {
   function rowMarkup(key, row, index, parent = "") {
     const buttons = (action, text, disabled = false) =>
       `<button type="button" class="btnx secondary" data-advanced-action="${action}" ${disabled ? "disabled" : ""}>${text}</button>`;
-    return `<article class="advanced-row" data-advanced-kind="${key}" data-row-id="${esc(row.id)}" ${parent ? `data-parent-id="${esc(parent)}"` : ""}><div class="advanced-row-heading"><strong>${labels[key]} ${index + 1}</strong><div class="advanced-actions">${buttons("up", "Move up", index === 0)}${buttons("down", "Move down")}${buttons("remove", "Remove")}</div></div><div class="fields">${schemas[
+    return `<article class="advanced-row" data-advanced-kind="${key}" data-row-id="${esc(row.id)}" ${parent ? `data-parent-id="${esc(parent)}"` : ""}><div class="advanced-row-heading"><strong>${MDHPresentation.label(labels[key])} ${index + 1}</strong><div class="advanced-actions">${buttons("up", "Move up", index === 0)}${buttons("down", "Move down")}${buttons("remove", "Remove")}</div></div><div class="fields">${schemas[
       key
     ]
       .map(([k, l, t, m]) => {
@@ -340,7 +340,7 @@ const MDHAdvanced = (() => {
   function createBlock(key, subtitle) {
     const box = document.createElement("div");
     box.className = "advanced-block";
-    box.innerHTML = `<div class="advanced-row-heading"><div><strong>${key === "charges" ? "Customer charge lines" : key === "itinerary" ? "Structured itinerary days" : key === "activity" ? "Activities" : labels[key] + "s"}</strong><p class="muted">${subtitle}</p></div><button type="button" class="btnx secondary" data-add-advanced="${key}">+ Add ${labels[key]}</button></div><div data-advanced-list="${key}"></div>`;
+    box.innerHTML = `<div class="advanced-row-heading"><div><strong>${key === "charges" ? "Customer charge lines" : key === "itinerary" ? "Structured itinerary days" : key === "activity" ? "Activities" : MDHPresentation.label(labels[key]) + "s"}</strong><p class="muted">${subtitle}</p></div><button type="button" class="btnx secondary" data-add-advanced="${key}">+ Add ${labels[key]}</button></div><div data-advanced-list="${key}"></div>`;
     return box;
   }
   const cents = (v) => {
@@ -533,7 +533,7 @@ const MDHAdvanced = (() => {
       el.textContent =
         days > 0
           ? `${days} night${days === 1 ? "" : "s"}`
-          : "Enter ordered check-in and check-out dates.";
+          : "Enter a check-out date after check-in.";
     }
     for (const row of form.querySelectorAll('[data-advanced-kind="hotel"]'))
       MDHHotels.updateAllocation(getRow(row).row, row);
@@ -807,8 +807,10 @@ const MDHAdvanced = (() => {
     const review = document.createElement("section");
     review.className = "advanced-block";
     review.innerHTML =
-      '<button type="button" class="btnx secondary" id="advanced-review-button">Review booking (local preview)</button><div id="advanced-review" hidden aria-live="polite"></div>';
-    form.querySelector(":scope > .toolbar").before(review);
+      '<div id="advanced-review" hidden aria-live="polite"></div>';
+    const actions = form.querySelector(".booking-actions");
+    actions.before(review);
+    actions.querySelector("#save-draft").insertAdjacentHTML("afterend", '<button type="button" class="btnx secondary" id="advanced-review-button">Review booking (local preview)</button>');
     form.addEventListener("input", onInput);
     form.addEventListener("change", onInput);
     form.addEventListener("click", onClick);
@@ -831,7 +833,7 @@ const MDHAdvanced = (() => {
       if (el.tagName === "SELECT" && event.type !== "change") return;
       const { row, container } = getRow(el);
       MDHHotels.changeSelection(row, el);
-      dirty = true;
+      markBookingDirty();
       if (["destination", "hotelId"].includes(el.dataset.hotelSelect)) {
         const picker = container.querySelector(".hotel-picker");
         picker.outerHTML = MDHHotels.allocationMarkup(row);
@@ -931,7 +933,7 @@ const MDHAdvanced = (() => {
         if (allocation && rowPopulated(chargeService(row), allocation))
           row.linkRequired = false;
       }
-      dirty = true;
+      markBookingDirty();
     }
     if (el.id === "use-charge-lines") {
       if (
@@ -949,11 +951,11 @@ const MDHAdvanced = (() => {
         renderList("charges");
       }
       state.useCharges = el.checked;
-      dirty = true;
+      markBookingDirty();
     }
     if (el.id === "advanced-discount") {
       state.discount = el.value;
-      dirty = true;
+      markBookingDirty();
     }
     if (event.type === "input" && ["phone", "email"].includes(el.name))
       customerPicker();
@@ -966,7 +968,7 @@ const MDHAdvanced = (() => {
     }
     if (el.id === "advanced-discount-reason") {
       state.discountReason = el.value;
-      dirty = true;
+      markBookingDirty();
     }
     refresh();
     if (
@@ -1025,7 +1027,7 @@ const MDHAdvanced = (() => {
             clone(state.packageSnapshot),
           ];
         state.packageSnapshot = result.snapshot;
-        dirty = true;
+        markBookingDirty();
         renderList("itinerary");
         updateRequirements(form);
         message.textContent =
@@ -1053,7 +1055,7 @@ const MDHAdvanced = (() => {
           placeSnapshot: MDHPackages.placeSnapshot(choice),
         };
         row.stops.push(stop);
-        dirty = true;
+        markBookingDirty();
         renderList("itinerary");
         updateRequirements(form);
         nestedControl(stop, "name")?.focus();
@@ -1089,7 +1091,7 @@ const MDHAdvanced = (() => {
         for (const k of ["name", "location"])
           container.querySelector(`[data-advanced-field="${k}"]`).value =
             row[k];
-        dirty = true;
+        markBookingDirty();
         refresh();
         updateRequirements(form);
         message.textContent = "Activity copied. No customer charge created.";
@@ -1110,14 +1112,14 @@ const MDHAdvanced = (() => {
       container.querySelector("[data-transport-result]").textContent = ok
         ? "Decision recorded locally; save the booking. No approval is enforced."
         : "Enter a valid amount and reason, or review the warning and provide a reason.";
-      if (ok) dirty = true;
+      if (ok) markBookingDirty();
       refresh();
       return;
     }
     if (btn.dataset.hotelBook) {
       const { row, container } = getRow(btn);
       if (MDHHotels.bookAction(row, btn.dataset.hotelBook, container)) {
-        dirty = true;
+        markBookingDirty();
         // Update only existing field controls; preserve all other allocation inputs and focus.
         for (const control of container.querySelectorAll(
           "[data-advanced-field]",
@@ -1148,7 +1150,7 @@ const MDHAdvanced = (() => {
       state.separateCustomer = false;
       for (const field of ["name", "phone", "email", "whatsapp", "country"])
         if (entry[field]) form.elements[field].value = entry[field];
-      dirty = true;
+      markBookingDirty();
       customerPicker();
       form.elements.name.focus();
       return;
@@ -1156,7 +1158,7 @@ const MDHAdvanced = (() => {
     if (btn.hasAttribute("data-customer-new")) {
       state.customerId = "customer:" + id();
       state.separateCustomer = true;
-      dirty = true;
+      markBookingDirty();
       customerPicker();
       form.elements.name.focus();
       return;
@@ -1164,7 +1166,7 @@ const MDHAdvanced = (() => {
     if (btn.hasAttribute("data-customer-reset")) {
       state.customerId = "";
       state.separateCustomer = false;
-      dirty = true;
+      markBookingDirty();
       customerPicker();
       form.elements.phone.focus();
       return;
@@ -1173,7 +1175,7 @@ const MDHAdvanced = (() => {
       const key = btn.dataset.addAdvanced,
         entry = make(key);
       list(key).push(entry);
-      dirty = true;
+      markBookingDirty();
       renderList(key);
       updateRequirements(form);
       nestedControl(entry, schemas[key][0][0])?.focus();
@@ -1197,7 +1199,7 @@ const MDHAdvanced = (() => {
         if (target < 0 || target >= rows.length) return;
         [rows[index], rows[target]] = [rows[target], rows[index]];
       }
-      dirty = true;
+      markBookingDirty();
       renderList(group);
       updateRequirements(form);
       const field = action === "add-stop" ? "name" : schemas[key][0][0];
@@ -1392,7 +1394,7 @@ const MDHAdvanced = (() => {
           )
             flag(
               nestedControl(row, "conflictReason"),
-              "Review the transport warning and record a reasoned demo decision before confirmation. Manager authorization is not implemented.",
+              "Review the transport warning and record a reasoned demo decision before confirmation. Manager authorisation is not implemented.",
             );
           if (
             (confirmation || row.status === "confirmed") &&
@@ -1520,7 +1522,7 @@ const MDHAdvanced = (() => {
       const section = control.closest("details");
       if (section) section.open = true;
     }
-    form.querySelector('[aria-invalid="true"]')?.focus();
+    focusBookingField(form.querySelector('[aria-invalid="true"]'));
     return false;
   }
   function review() {
@@ -1548,10 +1550,10 @@ const MDHAdvanced = (() => {
       "<p>Passengers: " +
         (Number(data.adults || 0) + Number(data.kids || 0)) +
         " (" +
-        esc(data.adults || 0) +
-        " adults, " +
-        esc(data.kids || 0) +
-        " children)</p>",
+        esc(MDHPresentation.count(data.adults || 0, "adult")) +
+        ", " +
+        esc(MDHPresentation.count(data.kids || 0, "child", "children")) +
+        ")</p>",
     ];
     if (active.includes("travel"))
       parts.push(
@@ -1577,7 +1579,7 @@ const MDHAdvanced = (() => {
                 r.checkin,
                 r.checkout,
                 r.roomType,
-                r.rooms && r.rooms + " room(s)",
+                r.rooms && MDHPresentation.count(r.rooms, "room"),
                 r.meal,
               ),
             ),
@@ -1612,7 +1614,7 @@ const MDHAdvanced = (() => {
                 r.name,
                 r.date,
                 r.location,
-                r.participants && r.participants + " participant(s)",
+                r.participants && MDHPresentation.count(r.participants, "participant"),
               ),
             ),
         ),

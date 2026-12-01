@@ -1,5 +1,6 @@
 /* Phase 01F-B3 candidate: reusable demo catalogues; no external services. */
 const MDHPackages = (() => {
+  const display = typeof module !== 'undefined' && module.exports ? require('./presentation.js') : MDHPresentation;
   const source =
     typeof module !== "undefined"
       ? require("./itinerary-places.js")
@@ -312,19 +313,19 @@ const MDHPackages = (() => {
     )}</label><button type="button" class="btnx secondary" data-package-book="activity">Copy activity details</button><p role="status" data-package-message></p></details>`;
   }
   function packagePicker(snapshot) {
-    return `<details class="pkg-picker" data-package-controls><summary>Apply reusable package itinerary</summary><p class="muted">Only itinerary days and stops are copied. Preferences are reference information; no service or charge is added.</p><p data-package-current>${snapshot ? h("Template source: " + snapshot.name + " · version " + snapshot.version + " (booking may be customized)") : "No template applied"}</p><label>Package${select(
+    return `<details class="pkg-picker" data-package-controls><summary>Apply reusable package itinerary</summary><p class="muted">Only itinerary days and stops are copied. Preferences are reference information; no service or charge is added.</p><p data-package-current>${snapshot ? h("Template source: " + snapshot.name + " · version " + snapshot.version + " (booking may be customised)") : "No template applied"}</p><label>Package${select(
       'aria-label="Package template"',
       opt("", "Select package") +
         read()
           .packages.filter((x) => !x.archived)
           .map((x) =>
-            opt(x.id, `${x.name} · ${x.days.length} days · v${x.version}`),
+            opt(x.id, `${x.name} · ${display.count(x.days.length, "day")} · v${x.version}`),
           )
           .join(""),
     )}</label><button type="button" class="btnx secondary" data-package-book="apply">Copy package itinerary</button><p role="status" data-package-message></p></details>`;
   }
   const btn = (action, id, label) =>
-    `<button type="button" class="btnx secondary" data-pkg-action="${h(action)}" data-pkg-id="${h(id)}">${h(label)}</button>`;
+    `<button type="button" class="btnx${action === "new" ? "" : " secondary"}" data-pkg-action="${h(action)}" data-pkg-id="${h(id)}">${h(label)}</button>`;
   let query = "",
     dest = "",
     direction = "",
@@ -341,7 +342,7 @@ const MDHPackages = (() => {
         )
         .map(
           (x) =>
-            `<article class="panel pkg-card"><div><strong>${h(x.name)}</strong> <span class="pill">${x.archived ? "Archived" : "Active"}</span><p>${h(group === "packages" ? `${x.destination || "Custom"} · ${x.days.length} days · version ${x.version}` : `${x.location || "Location not recorded"} · ${x.unit || "Unit not recorded"}`)}</p>${group === "packages" ? `<p>${h(x.description)}</p><ol>${x.days.map((d) => `<li>${h(d.title)} · ${d.placeIds.length} stops</li>`).join("")}</ol><details><summary>Package content &amp; version history (${x.history.length})</summary><p>Inclusions (draft): ${h(x.inclusions || "Not recorded")}</p><p>Exclusions (draft): ${h(x.exclusions || "Not recorded")}</p><p>Hotel preference: ${h(x.hotelPreference || "Not recorded")}</p><p>Transport preference: ${h(x.transportPreference || "Not recorded")}</p>${x.history.map((v) => `<div class="pkg-version"><strong>v${h(v.version)} · ${h(v.name)}</strong><p>${h(v.description)}</p><ol>${(v.days || []).map((d) => `<li>${h(d.title)} · ${h((d.placeIds || []).join(", "))}</li>`).join("")}</ol></div>`).join("")}</details>` : `<p class="muted">Reference price: ${x.referencePrice ? h("₹" + x.referencePrice) : "Not recorded"}</p>`}</div><div class="toolbar">${!x.archived ? btn("edit", x.id, group === "packages" ? "Create revised version" : "Edit") : ""}${btn("toggle", x.id, x.archived ? "Restore" : "Archive")}</div></article>`,
+            `<article class="panel pkg-card"><div><strong>${h(x.name)}</strong> ${display.badge(x.archived ? "Archived" : "Active", h)}<p>${h(group === "packages" ? `${x.destination || "Custom"} · ${display.count(x.days.length, "day")} · version ${x.version}` : `${x.location || "Location not recorded"} · ${x.unit || "Unit not recorded"}`)}</p>${group === "packages" ? `<p>${h(x.description)}</p><ol>${x.days.map((d) => `<li>${h(d.title)} · ${display.count(d.placeIds.length, "stop")}</li>`).join("")}</ol><details><summary>Package content &amp; version history (${x.history.length})</summary><p>Inclusions (draft): ${h(x.inclusions || "Not recorded")}</p><p>Exclusions (draft): ${h(x.exclusions || "Not recorded")}</p><p>Hotel preference: ${h(x.hotelPreference || "Not recorded")}</p><p>Transport preference: ${h(x.transportPreference || "Not recorded")}</p>${x.history.map((v) => `<div class="pkg-version"><strong>v${h(v.version)} · ${h(v.name)}</strong><p>${h(v.description)}</p><ol>${(v.days || []).map((d) => `<li>${h(d.title)} · ${h((d.placeIds || []).join(", "))}</li>`).join("")}</ol></div>`).join("")}</details>` : `<p class="muted">Reference price: ${x.referencePrice ? h("₹" + x.referencePrice) : "Not recorded"}</p>`}</div><div class="toolbar">${!x.archived ? btn("edit", x.id, group === "packages" ? "Create revised version" : "Edit") : ""}${btn("toggle", x.id, x.archived ? "Restore" : "Archive")}</div></article>`,
         )
         .join("") || "<p>No matching catalogue records.</p>"
     );
@@ -356,7 +357,7 @@ const MDHPackages = (() => {
         )
         .map(
           (x) =>
-            `<article class="panel pkg-card"><div><strong>${h(x.name)}</strong><p>${h(x.destination + " · " + x.directionLabel + " · " + x.id)}</p><details><summary>Unreviewed source description</summary><p>${h(x.shortDesc)}</p><p>${h(x.description)}</p><p>${h(x.distance)}</p><p class="muted">Historical catalogue text; verify accuracy and access.</p></details></div>${btn("place-toggle", x.id, db.archivedPlaces.includes(x.id) ? "Restore" : "Archive")}</article>`,
+            `<article class="panel pkg-card"><div><strong>${h(x.name)}</strong><p>${h(x.destination + " · " + x.directionLabel + " · " + x.id)}</p><details><summary>Unreviewed source description</summary>${x.id === "mun-mat-5" ? "<p>Editorial review required. The original description matches the Kundala Lake record and is withheld here.</p>" : `<p>${h(x.shortDesc)}</p><p>${h(x.description)}</p>`}<p>${h(x.distance)}</p><p class="muted">Historical catalogue text; verify accuracy and access.</p></details></div>${btn("place-toggle", x.id, db.archivedPlaces.includes(x.id) ? "Restore" : "Archive")}</article>`,
         )
         .join("") || "<p>No matching sightseeing places.</p>"
     );
@@ -376,11 +377,11 @@ const MDHPackages = (() => {
     if (page === "Itineraries")
       return (
         warning +
-        `<section class="panel" id="saved-itineraries"><h2>Saved booking itineraries</h2><p class="muted">Customer-safe local previews. No PDF or message is sent.</p><div class="pkg-grid">${records.map((r) => `<article class="pkg-card"><strong>${h(r.reference + " · " + r.name)}</strong>${previewButton(r)}</article>`).join("")}</div></section><section class="panel"><h2>Sightseeing catalogue · ${source.length} source records</h2><p>Imported names and source descriptions are not a confirmation of current access, accuracy or availability.</p>${filters(source, "data-master-filter")}<label>Status${select("data-pkg-status", opt("all", "All") + opt("active", "Active") + opt("archived", "Archived"))}</label></section><div id="pkg-results" class="pkg-cards">${placeCards(db)}</div>`
+        `<section class="panel" id="saved-itineraries"><h2>Saved booking itineraries</h2><p class="muted">Customer-safe local previews. No PDF or message is sent.</p><div class="pkg-grid">${records.map((r) => `<article class="pkg-card"><strong>${h(r.reference + " · " + r.name)}</strong>${previewButton(r)}</article>`).join("")}</div></section><section class="panel"><h2>Sightseeing catalogue · ${source.length} source records</h2><p>Imported names and source descriptions are not a confirmation of current access, accuracy or availability.</p><div class="pkg-master-filters">${filters(source, "data-master-filter")}<label>Status${select("data-pkg-status", opt("all", "All") + opt("active", "Active") + opt("archived", "Archived"))}</label></div></section><div id="pkg-results" class="pkg-cards">${placeCards(db)}</div>`
       );
     return (
       warning +
-      `<div class="panel"><div class="toolbar">${btn("new", "", "Add " + (page === "Packages" ? "package" : "activity"))}</div><div class="pkg-grid"><label>Search catalogue<input data-pkg-search type="search"></label><label>Status${select("data-pkg-status", opt("all", "All") + opt("active", "Active") + opt("archived", "Archived"))}</label></div><p class="muted">Demo data only. Package templates do not allocate resources or create charges.</p></div><div id="pkg-form-slot"></div><div id="pkg-results" class="pkg-cards">${catalogueCards(page, db)}</div>`
+      `<div class="panel"><div class="catalogue-heading"><h2>${page === "Packages" ? "Package catalogue" : "Activity catalogue"}</h2>${btn("new", "", "+ Add " + (page === "Packages" ? "package" : "activity"))}</div><div class="pkg-grid"><label>Search catalogue<input data-pkg-search type="search"></label><label>Status${select("data-pkg-status", opt("all", "All") + opt("active", "Active") + opt("archived", "Archived"))}</label></div><p class="muted">Demo data only. Package templates do not allocate resources or create charges.</p></div><div id="pkg-form-slot"></div><div id="pkg-results" class="pkg-cards">${catalogueCards(page, db)}</div>`
     );
   }
   function field(name, label, value = "", tag = "input") {
@@ -579,16 +580,16 @@ const MDHPackages = (() => {
       items.length
         ? `<section><h3>${name}</h3><ul>${items.map((v) => `<li>${v}</li>`).join("")}</ul></section>`
         : "";
-    return `<article class="pkg-document"><div class="pkg-doc-hero"><img src="assets/itinerary-brand/logo.webp" alt="Munnar Dreams Holidays"><div><p>YOUR TRAVEL PLAN</p><h2>hola! ${h(x.name || "Guest")}</h2><p>${h(x.reference)} · ${h(x.type)}</p></div></div><div class="pkg-doc-content"><p class="pkg-doc-notice">Local preview · ${h(x.status)} · Sample data · No confirmed availability implied.</p><section><h3>Trip summary</h3><p>${join([dates?.start ?? x.start, dates?.end ?? x.end]) || "Travel dates not recorded in this service"}</p><p>${h(x.adults ?? 0)} adults · ${h(x.kids ?? 0)} children</p></section><div class="pkg-doc-separator pkg-doc-sep1" aria-hidden="true"></div>${list(
+    return `<article class="pkg-document"><div class="pkg-doc-hero"><img src="assets/itinerary-brand/logo.webp" alt="Munnar Dreams Holidays"><div><p>Your travel plan</p><h2>Hello, ${h(x.name || "Guest")}</h2><p>${h(x.reference)} · ${h(x.type)}</p></div></div><div class="pkg-doc-content"><p class="pkg-doc-notice">Demo preview · Not issued · Check arrangements before travel.</p><section><h3>Trip summary</h3><p>${join([dates?.start ?? x.start, dates?.end ?? x.end].map(display.date)) || "Travel dates not recorded in this service"}</p><p>${h(display.count(x.adults ?? 0, "adult"))} · ${h(display.count(x.kids ?? 0, "child", "children"))}</p></section><div class="pkg-doc-separator pkg-doc-sep1" aria-hidden="true"></div>${list(
       "Accommodation",
-      x.hotel.map((o) => join(Object.values(o))),
+      x.hotel.map((o) => join(Object.entries(o).map(([key, value]) => key === "meal" ? display.meal(value) : display.date(value)))),
     )}${list(
       "Transport",
-      x.cab.map((o) => join(Object.values(o))),
+      x.cab.map((o) => join(Object.values(o).map(display.date))),
     )}${list(
       "Activities",
-      x.activity.map((o) => join(Object.values(o))),
-    )}<div class="pkg-doc-separator pkg-doc-sep2" aria-hidden="true"></div><section><h3>Your itinerary</h3>${x.pending ? "<p>Itinerary pending</p>" : ""}${x.legacyItinerary ? `<p>${h(x.legacyItinerary)}</p>` : ""}${x.days.map((d, i) => `<div class="pkg-doc-day"><h4>${join(["Day " + (i + 1), d.date, d.title])}</h4><p>${join([d.origin, d.destination, d.description])}</p><ol>${d.stops.map((s) => `<li>${join([s.time, s.name])}</li>`).join("")}</ol></div>`).join("") || "<p>No structured days recorded.</p>"}</section>${list("Inclusions", x.inclusions.map(h))}${list("Exclusions", x.exclusions.map(h))}<section class="pkg-doc-total"><h3>Recorded booking amounts</h3><p>Total ${money(paise(x.total))} · Paid ${money(paise(x.paid))} · ${h(balanceText(paise(x.total) - paise(x.paid)))}</p></section></div></article>`;
+      x.activity.map((o) => join(Object.values(o).map(display.date))),
+    )}<div class="pkg-doc-separator pkg-doc-sep2" aria-hidden="true"></div><section><h3>Your itinerary</h3>${x.pending ? "<p>Itinerary pending</p>" : ""}${x.legacyItinerary ? `<p>${h(x.legacyItinerary)}</p>` : ""}${x.days.map((d, i) => `<div class="pkg-doc-day"><h4>${join(["Day " + (i + 1), display.date(d.date), d.title])}</h4><p>${join([d.origin, d.destination, d.description])}</p><ol>${d.stops.map((s) => `<li>${join([s.time, s.name])}</li>`).join("")}</ol></div>`).join("") || "<p>No structured days recorded.</p>"}</section>${list("Inclusions", x.inclusions.map(h))}${list("Exclusions", x.exclusions.map(h))}<section class="pkg-doc-total"><h3>Recorded booking amounts</h3><p>Total ${money(paise(x.total))} · Paid ${money(paise(x.paid))} · ${h(balanceText(paise(x.total) - paise(x.paid)))}</p></section></div></article>`;
   }
   let previewTrigger;
   function openPreview(trigger) {

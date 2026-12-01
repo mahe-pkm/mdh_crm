@@ -135,3 +135,5 @@
 .crm-itinerary p {
   margin: 4px 0;
 }
+
+.crm-row-actions { display: flex; gap: 4px; }

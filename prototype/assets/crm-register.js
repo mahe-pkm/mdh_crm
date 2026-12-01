@@ -190,8 +190,8 @@ const MDHCRM = (() => {
   function extraFilters() {
     return `<details class="panel crm-filters" id="reg-advanced"><summary>More filters</summary><div class="crm-grid crm-filter-grid">${selectControl("reg-source", "Booking source", lookupOptions("source"))}${selectControl("reg-consultant", "Consultant", lookupOptions("consultant"))}${selectControl("reg-payment", "Payment balance", option("", "All balances") + option("due", "Amount due") + option("settled", "Settled") + option("credit", "Credit"))}${dateControl("reg-travel-from", "Travel from")}${dateControl("reg-travel-to", "Travel to")}${dateControl("reg-booked-from", "Booking date from")}${dateControl("reg-booked-to", "Booking date to")}</div><p class="muted">Travel filters include overlapping trips. Undated legacy bookings are excluded when a booking-date filter is active.</p></details><p id="reg-filter-error" class="form-feedback" role="status" hidden></p>`;
   }
-  function clearButton() {
-    return actionButton("clear", "", "Clear all filters");
+  function clearButton(label = "Clear all filters") {
+    return actionButton("clear", "", label);
   }
   function startRegister() {
     page = 1;
@@ -205,7 +205,7 @@ const MDHCRM = (() => {
     const p = pageRows(rows, page, pageSize);
     page = p.index;
     return (
-      `<p class="muted">${p.total} matching booking(s). CSV exports all matching records across pages.</p>` +
+      `<p class="muted">${MDHPresentation.count(p.total, "matching booking")}. CSV exports all matching records across pages.</p>` +
       table(p.rows) +
       pagination(p, "register")
     );
@@ -296,8 +296,8 @@ const MDHCRM = (() => {
           "</h2><p>" +
           esc(bookings[0].phone) +
           " · " +
-          bookings.length +
-          " booking(s)</p>" +
+          MDHPresentation.count(bookings.length, "booking") +
+          "</p>" +
           (suggested
             ? '<p class="muted">Possible legacy phone matches. Profiles and totals stay separate.</p>'
             : "") +
@@ -615,7 +615,7 @@ const MDHCRM = (() => {
       ) +
       '<div class="toolbar">' +
       backButton() +
-      bookingButton(r, "Edit booking") +
+      bookingButton(r, "Edit booking", true) +
       MDHPackages.previewButton(r) +
       actionButton("customer", key, "Customer profile") +
       statusBadge(r.status) +
@@ -751,7 +751,7 @@ const MDHCRM = (() => {
                 "</div></div><div>" +
                 detailButton(r) +
                 " " +
-                bookingButton(r, "Edit booking") +
+                bookingButton(r, "Edit booking", true) +
                 "</div></li>",
             )
             .join("") +

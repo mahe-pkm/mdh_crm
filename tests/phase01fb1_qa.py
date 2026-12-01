@@ -122,10 +122,10 @@ def rate_versions(page):
     assert all(r["status"] == "staged" for r in catalogue_data(page)["rates"] if r["label"] in {
         "Expired synthetic", "Tax excluded metadata", "Overlap synthetic"})
     accept_action(page, rate_card(page, "Overlap synthetic"), "archive-rate")
-    expect(rate_card(page, "Overlap synthetic")).to_contain_text("archived")
+    expect(rate_card(page, "Overlap synthetic")).to_contain_text("Archived")
     stage(page, "Independent synthetic version", meal="EP", rackPaise="420.00")
     accept_action(page, rate_card(page, "Independent synthetic version"), "activate-rate")
-    expect(rate_card(page, "Independent synthetic version")).to_contain_text("active")
+    expect(rate_card(page, "Independent synthetic version")).to_contain_text("Active")
     hotel_action(rate_card(page, "Demo regular"), "clone-rate").click()
     save_form(page, label="Demo replacement", basePaise="2234.56")
     accept_action(page, rate_card(page, "Demo replacement"), "replace-rate")
@@ -223,7 +223,7 @@ def editor(page):
     accept_action(page, page, "toggle-hotel")
     page.reload()
     manage(page)
-    expect(rate_card(page, "Demo regular")).to_contain_text("archived")
+    expect(rate_card(page, "Demo regular")).to_contain_text("Archived")
     qa.nav(page, "Bookings")
     qa.open_booking(page, name)
     row = rows(page, "hotel").first

@@ -185,7 +185,7 @@ def filters_case(page):
     page.locator("#type").select_option("Cab Only")
     assert [r["id"] for r in csv_rows(page,"Export CSV")] == ["DEMO-002"]
     search.fill("no result")
-    expect(rows(page)).to_have_text("No matching bookings")
+    expect(rows(page)).to_contain_text("No matching bookings.")
     assert csv_rows(page,"Export CSV") == []
     nav(page,"Reports")
     assert len(csv_rows(page,"Export booking report")) == 3
@@ -204,8 +204,8 @@ def storage_read_case(page):
     expect(page.locator("#form-feedback")).to_contain_text("not saved")
     page.once("dialog",lambda d:d.accept())
     nav(page,"Settings")
-    page.once("dialog",lambda d:d.accept())
     button(page,"Reset sample data").click()
+    page.get_by_role("button",name="Reset bookings",exact=True).click()
     expect(page.locator("#storage-warning")).to_be_hidden()
     assert len(page.evaluate("JSON.parse(localStorage.getItem('mdh-demo-v1'))")) == 3
 
@@ -299,13 +299,13 @@ def module_case(page):
         save(page)
     setname()
     nav(page,"Settings")
-    page.once("dialog",lambda d:d.dismiss())
     button(page,"Reset sample data").click()
+    page.get_by_role("button",name="Keep changes",exact=True).click()
     nav(page,"Bookings")
     expect(rows(page)).to_have_count(4)
     nav(page,"Settings")
-    page.once("dialog",lambda d:d.accept())
     button(page,"Reset sample data").click()
+    page.get_by_role("button",name="Reset bookings",exact=True).click()
     nav(page,"Bookings")
     expect(rows(page)).to_have_count(3)
 

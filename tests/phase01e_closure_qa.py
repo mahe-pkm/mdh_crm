@@ -17,7 +17,7 @@ def activity_labels(page):
     section = page.locator("#activity")
     expect(section.locator(".advanced-block > .advanced-row-heading strong")).to_have_text("Activities")
     expect(section.get_by_role("button", name="+ Add activity", exact=True)).to_be_visible()
-    expect(rows(page, "activity").first.locator("strong")).to_have_text("activity 1")
+    expect(rows(page, "activity").first.locator("strong")).to_have_text("Activity 1")
     assert "activitys" not in section.inner_text()
 
 

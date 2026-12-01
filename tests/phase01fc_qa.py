@@ -14,19 +14,19 @@ def fill(page,amount='500.03',date='2026-11-25',ref='DEMO-R1'):
     f=page.locator('#fin-form');f.locator('[name=amount]').fill(amount);f.locator('[name=date]').fill(date);f.locator('[name=reference]').fill(ref);return f
 
 def receipt(page):
-    f=fill(page);f.locator('[name=method]').select_option('UPI');f.locator('[name=notes]').fill('PRIVATE RECEIPT');f.locator('[name=confirmed]').check();f.locator('[name=openingAck]').check();qa.button(page,'Save demo entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-R1')
+    f=fill(page);f.locator('[name=method]').select_option('UPI');f.locator('[name=notes]').fill('PRIVATE RECEIPT');f.locator('[name=confirmed]').check();f.locator('[name=openingAck]').check();qa.button(page,'Save entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-R1')
 
 def lifecycle(page):
     seed(page);receipt(page);r=record(page);assert r['paid']==1500.05 and r['finance']['openingPaise']==100002
-    page.reload();qa.nav(page,'Payments & Accounts');page.locator('[name=fin-booking]').select_option('fin-a');expect(page.locator('#fin-workspace')).to_contain_text('DEMO-R1');f=fill(page);f.locator('[name=method]').select_option('UPI');f.locator('[name=confirmed]').check();qa.button(page,'Save demo entry').click();expect(page.locator('#fin-error')).to_contain_text('reference already exists');assert len(record(page)['finance']['receipts'])==1
+    page.reload();qa.nav(page,'Payments & Accounts');page.locator('[name=fin-booking]').select_option('fin-a');expect(page.locator('#fin-workspace')).to_contain_text('DEMO-R1');f=fill(page);f.locator('[name=method]').select_option('UPI');f.locator('[name=confirmed]').check();qa.button(page,'Save entry').click();expect(page.locator('#fin-error')).to_contain_text('reference already exists');assert len(record(page)['finance']['receipts'])==1
     page.once('dialog',lambda d:d.accept());qa.nav(page,'Bookings');qa.open_booking(page,'Demo Finance');expect(qa.field(page,'paid')).to_have_attribute('readonly','');expect(qa.field(page,'paid')).to_have_value('1500.05')
 
 def costs(page):
-    seed(page);receipt(page);page.locator('[data-fin-kind=expense]').click();f=fill(page,'2000.04',ref='DEMO-E1');f.locator('[name=supplier]').fill('Demo supplier');f.locator('[name=estimateKey]').select_option('hotel:h1');f.locator('[name=payable]').check();qa.button(page,'Save demo entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-E1');page.locator('[data-fin-kind=settlement]').click();f=fill(page,'1000.02',date='2026-11-26',ref='DEMO-S1');f.locator('[name=expenseId]').select_option(index=1);qa.button(page,'Save demo entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-S1');r=record(page);assert r['paid']==1500.05 and r['total']==15000.01 and r['finance']['expenses'][0]['paise']==200004 and r['finance']['settlements'][0]['paise']==100002 and r['advanced']['hotel'][0]['supplierCost']=='4500.01';f=fill(page,'1000.03',ref='DEMO-S2');f.locator('[name=expenseId]').select_option(index=1);qa.button(page,'Save demo entry').click();expect(page.locator('#fin-error')).to_contain_text('exceeds remaining payable')
+    seed(page);receipt(page);page.locator('[data-fin-kind=expense]').click();f=fill(page,'2000.04',ref='DEMO-E1');f.locator('[name=supplier]').fill('Demo supplier');f.locator('[name=estimateKey]').select_option('hotel:h1');f.locator('[name=payable]').check();qa.button(page,'Save entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-E1');page.locator('[data-fin-kind=settlement]').click();f=fill(page,'1000.02',date='2026-11-26',ref='DEMO-S1');f.locator('[name=expenseId]').select_option(index=1);qa.button(page,'Save entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-S1');r=record(page);assert r['paid']==1500.05 and r['total']==15000.01 and r['finance']['expenses'][0]['paise']==200004 and r['finance']['settlements'][0]['paise']==100002 and r['advanced']['hotel'][0]['supplierCost']=='4500.01';f=fill(page,'1000.03',ref='DEMO-S2');f.locator('[name=expenseId]').select_option(index=1);qa.button(page,'Save entry').click();expect(page.locator('#fin-error')).to_contain_text('exceeds remaining payable')
 
     f = fill(page, "500.01", ref="DEMO-S1")
     f.locator("[name=expenseId]").select_option(index=1)
-    qa.button(page, "Save demo entry").click()
+    qa.button(page, "Save entry").click()
     expect(page.locator("#fin-error")).to_contain_text("reference already recorded")
     assert len(record(page)["finance"]["settlements"]) == 1
     page.once("dialog", lambda d: d.accept())
@@ -41,13 +41,13 @@ def costs(page):
 
 
 def reporting(page):
-    seed(page);receipt(page);qa.nav(page,'Reports');page.locator('#fin-filters [name=basis]').select_option('transaction');page.locator('#fin-filters [name=from]').fill('2026-11-25');page.locator('#fin-filters [name=to]').fill('2026-11-25');qa.button(page,'Apply report filters').click();expect(page.locator('#fin-report-results')).to_contain_text('1 matching records');data=qa.csv_rows(page,'Export filtered finance CSV');assert len(data)==1 and data[0]['Amount']=='500.03' and data[0]['Kind']=='receipt';assert 'PRIVATE RECEIPT' not in str(data);page.locator('#fin-filters [name=from]').fill('2026-11-26');qa.button(page,'Apply report filters').click();expect(page.locator('#fin-report-results')).to_contain_text('chronological date range')
+    seed(page);receipt(page);qa.nav(page,'Reports');page.locator('#fin-filters [name=basis]').select_option('transaction');page.locator('#fin-filters [name=from]').fill('2026-11-25');page.locator('#fin-filters [name=to]').fill('2026-11-25');qa.button(page,'Apply report filters').click();expect(page.locator('#fin-report-results')).to_contain_text('1 matching record');data=qa.csv_rows(page,'Export filtered finance CSV');assert len(data)==1 and data[0]['Amount']=='500.03' and data[0]['Kind']=='receipt';assert 'PRIVATE RECEIPT' not in str(data);page.locator('#fin-filters [name=from]').fill('2026-11-26');qa.button(page,'Apply report filters').click();expect(page.locator('#fin-report-results')).to_contain_text('chronological date range')
 
 def storage_failure(page):
-    seed(page);f=fill(page);f.locator('[name=confirmed]').check();f.locator('[name=openingAck]').check();page.evaluate("()=>{window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new DOMException('Synthetic quota error','QuotaExceededError')}}");qa.button(page,'Save demo entry').click();expect(page.locator('#fin-error')).to_contain_text('not saved');expect(f.locator('[name=amount]')).to_have_value('500.03');assert 'finance' not in record(page);page.evaluate('()=>{Storage.prototype.setItem=window.originalSetItem}');qa.button(page,'Save demo entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-R1');assert len(record(page)['finance']['receipts'])==1
+    seed(page);f=fill(page);f.locator('[name=confirmed]').check();f.locator('[name=openingAck]').check();page.evaluate("()=>{window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new DOMException('Synthetic quota error','QuotaExceededError')}}");qa.button(page,'Save entry').click();expect(page.locator('#fin-error')).to_contain_text('not saved');expect(f.locator('[name=amount]')).to_have_value('500.03');assert 'finance' not in record(page);page.evaluate('()=>{Storage.prototype.setItem=window.originalSetItem}');qa.button(page,'Save entry').click();expect(page.locator('#fin-workspace')).to_contain_text('DEMO-R1');assert len(record(page)['finance']['receipts'])==1
 
 def cross_tab(page):
-    seed(page);f=fill(page);f.locator('[name=confirmed]').check();f.locator('[name=openingAck]').check();other=page.context.new_page();other.goto(qa.URL);other.evaluate("()=>{const rows=JSON.parse(localStorage.getItem('mdh-demo-v1'));rows[0].total=16000;localStorage.setItem('mdh-demo-v1',JSON.stringify(rows))}");qa.button(page,'Save demo entry').click();expect(page.locator('#fin-error')).to_contain_text('not saved');expect(f.locator('[name=amount]')).to_have_value('500.03');assert 'finance' not in record(page) and record(page)['total']==16000;other.close()
+    seed(page);f=fill(page);f.locator('[name=confirmed]').check();f.locator('[name=openingAck]').check();other=page.context.new_page();other.goto(qa.URL);other.evaluate("()=>{const rows=JSON.parse(localStorage.getItem('mdh-demo-v1'));rows[0].total=16000;localStorage.setItem('mdh-demo-v1',JSON.stringify(rows))}");qa.button(page,'Save entry').click();expect(page.locator('#fin-error')).to_contain_text('not saved');expect(f.locator('[name=amount]')).to_have_value('500.03');assert 'finance' not in record(page) and record(page)['total']==16000;other.close()
 
 def accept_receipt(form, opening=False, method="Bank transfer"):
     form.locator("[name=method]").select_option(method)
@@ -61,15 +61,15 @@ def projections(page):
     seed(page)
     form = fill(page)
     accept_receipt(form)
-    qa.button(page, "Save demo entry").click()
+    qa.button(page, "Save entry").click()
     assert "finance" not in record(page), "opening acknowledgement is required"
     form.locator("[name=openingAck]").check()
-    qa.button(page, "Save demo entry").click()
+    qa.button(page, "Save entry").click()
     expect(page.locator("#fin-workspace")).to_contain_text("DEMO-R1")
     before = record(page)
     form = fill(page, "1000.01", ref="DEMO-R2")
     accept_receipt(form)
-    qa.button(page, "Save demo entry").click()
+    qa.button(page, "Save entry").click()
     expect(page.locator("#fin-workspace")).to_contain_text("DEMO-R2")
     after = record(page)
     assert after["paid"] == 2500.06 and after["paymentDue"] == before["paymentDue"]
@@ -104,7 +104,7 @@ def projections(page):
     expect(page.locator("#fin-workspace")).to_contain_text("DEMO-R2")
     form = fill(page, "12500.01", ref="DEMO-R3")
     accept_receipt(form)
-    qa.button(page, "Save demo entry").click()
+    qa.button(page, "Save entry").click()
     expect(page.locator("#fin-workspace")).to_contain_text("DEMO-R3")
     qa.nav(page, "Bookings")
     expect(qa.rows(page).first).to_contain_text("Credit ₹0.06")
@@ -136,7 +136,7 @@ def replay_after_ambiguous_write(page):
     expect(form.locator("[name=amount]")).to_have_value("500.03")
     first=record(page)
     assert len(first["finance"]["receipts"]) == 1
-    qa.button(page, "Save demo entry").click()
+    qa.button(page, "Save entry").click()
     expect(page.locator("#fin-workspace")).to_contain_text("DEMO-R1")
     assert record(page) == first
 
@@ -172,7 +172,7 @@ def booking_report(page):
     expect(result.get_by_role("status")).to_have_text("0 matching records")
     filters.get_by_role("combobox",name="Booking status",exact=True).select_option("Inquiry")
     qa.button(page,"Apply report filters").click()
-    expect(result.get_by_role("status")).to_have_text("1 matching records")
+    expect(result.get_by_role("status")).to_have_text("1 matching record")
     assert qa.csv_rows(page,"Export filtered finance CSV") == first[:1]
     expect(result).not_to_contain_text("PRIVATE RECEIPT")
     assert "PRIVATE RECEIPT" not in str(first) and "9000000000" not in str(first)
@@ -187,8 +187,8 @@ def reset_finance(page):
       return [key, localStorage.getItem(key)];
     }))""",keys)
     qa.nav(page,"Settings")
-    page.once("dialog",lambda dialog:dialog.accept())
     qa.button(page,"Reset sample data").click()
+    page.get_by_role("button",name="Reset bookings",exact=True).click()
     expect(page.locator("#toast")).to_contain_text("Sample data restored")
     assert page.evaluate("""() => {
       const rows=JSON.parse(localStorage.getItem('mdh-demo-v1'));

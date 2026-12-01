@@ -1,5 +1,6 @@
 /* MDH 01F-B4: read-only projections of saved synthetic bookings. No scheduling worker. */
 const MDHOps = (() => {
+  const display = typeof module !== "undefined" && module.exports ? require("./presentation.js") : MDHPresentation;
   const text = (x) =>
     typeof x === "string" || typeof x === "number" ? String(x).trim() : "";
   const date = (x) =>
@@ -476,14 +477,14 @@ const MDHOps = (() => {
     const filter = (key, label, values) =>
       `<label><span id="ops-filter-${key}-label">${label}</span><span class="select-control"><select aria-labelledby="ops-filter-${key}-label" data-ops-filter="${key}">${options(values, filters[key])}</select></span></label>`;
     const grid = ["Month", "Week"].includes(view)
-      ? `<div class="calendar ops-grid" aria-label="${view} calendar">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<strong>${d}</strong>`).join("")}${view === "Month" ? "<div></div>".repeat((new Date(r.from + "T00:00:00Z").getUTCDay() + 6) % 7) : ""}${Array.from(
+      ? `<button type="button" class="btnx secondary ops-grid-agenda" data-ops-grid-agenda>Show this period in agenda</button><p class="ops-grid-hint muted" id="ops-grid-hint">Scroll sideways to see all seven days.</p><div class="ops-grid-scroll" aria-describedby="ops-grid-hint" role="region" aria-label="Scrollable calendar days" tabindex="0"><div class="calendar ops-grid" aria-label="${view} calendar">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<strong>${d}</strong>`).join("")}${view === "Month" ? "<div></div>".repeat((new Date(r.from + "T00:00:00Z").getUTCDay() + 6) % 7) : ""}${Array.from(
           { length: dayCount },
           (_, i) => {
             const d = addDays(r.from, i),
               dayEvents = within.filter((e) => overlapsDay(e, d, d));
-            return `<button type="button" class="ops-day ${d === today() ? "ops-today" : ""}" data-ops-day="${d}" aria-label="${d}, ${dayEvents.length} events"><strong>${Number(d.slice(-2))}</strong><span class="ops-day-count" aria-hidden="true">${dayEvents.length}<span class="ops-day-count-label"> ${dayEvents.length === 1 ? "event" : "events"}</span></span><span class="ops-day-kinds">${[...new Set(dayEvents.map((e) => kinds[e.kind]))].slice(0, 2).map(esc).join(" · ")}</span></button>`;
+            return `<button type="button" class="ops-day ${d === today() ? "ops-today" : ""}" data-ops-day="${d}" aria-label="${d}, ${display.count(dayEvents.length, "event")}"><strong>${Number(d.slice(-2))}</strong>${dayEvents.length ? `<span class="ops-day-count" aria-hidden="true">${dayEvents.length}<span class="ops-day-count-label"> ${dayEvents.length === 1 ? "event" : "events"}</span></span>` : ""}<span class="ops-day-kinds">${[...new Set(dayEvents.map((e) => kinds[e.kind]))].slice(0, 2).map(esc).join(" · ")}</span></button>`;
           },
-        ).join("")}</div><button type="button" class="btnx secondary ops-grid-agenda" data-ops-grid-agenda>Show this period in agenda</button>`
+        ).join("")}</div></div>`
       : "";
     // Preserve the original departure shortcut and accessibility contract. It is a source shortcut, not a second event store.
     const departure = selected.filter(
@@ -515,7 +516,7 @@ const MDHOps = (() => {
         "Travel calendar",
         "Unified operations · Asia/Kolkata · Local synthetic schedules only",
       ) +
-      `<section class="panel ops-calendar"><div class="toolbar ops-tabs" aria-label="Calendar view">${["Month", "Week", "Day", "Agenda"].map((v) => `<button type="button" class="btnx ${view === v ? "" : "secondary"}" aria-pressed="${view === v}" data-ops-view="${v}">${v}</button>`).join("")}</div><div class="toolbar"><button class="btnx secondary" data-ops-shift="-1" aria-label="Previous ${view === "Agenda" ? "month" : view.toLowerCase()}">‹</button><h2>${esc(dateLabel)}</h2><button class="btnx secondary" data-ops-shift="1" aria-label="Next ${view === "Agenda" ? "month" : view.toLowerCase()}">›</button><button class="btnx secondary" data-ops-today>Today</button><label>Jump to date <input type="date" data-ops-anchor value="${esc(anchor)}"></label></div>${view === "Agenda" ? `<div class="toolbar"><label>Agenda from <input type="date" data-ops-from value="${esc(r.from)}"></label><label>Agenda to <input type="date" data-ops-to value="${esc(r.to)}"></label><button class="btnx secondary" data-ops-range>Apply range</button>${agendaError ? `<span role="alert">${esc(agendaError)}</span>` : ""}</div>` : ""}<div class="ops-filters">${filter("kind", "Event type", Object.entries(kinds))}${filter(
+      `<section class="panel ops-calendar"><div class="toolbar ops-tabs" aria-label="Calendar view">${["Month", "Week", "Day", "Agenda"].map((v) => `<button type="button" class="btnx ${view === v ? "" : "secondary"}" aria-pressed="${view === v}" data-ops-view="${v}">${v}</button>`).join("")}</div><div class="toolbar ops-date-nav"><button class="btnx secondary" data-ops-shift="-1" aria-label="Previous ${view === "Agenda" ? "month" : view.toLowerCase()}">‹</button><h2>${esc(dateLabel)}</h2><button class="btnx secondary" data-ops-shift="1" aria-label="Next ${view === "Agenda" ? "month" : view.toLowerCase()}">›</button><button class="btnx secondary" data-ops-today>Today</button><label>Jump to date <input type="date" data-ops-anchor value="${esc(anchor)}"></label></div>${view === "Agenda" ? `<div class="toolbar"><label>Agenda from <input type="date" data-ops-from value="${esc(r.from)}"></label><label>Agenda to <input type="date" data-ops-to value="${esc(r.to)}"></label><button class="btnx secondary" data-ops-range>Apply range</button>${agendaError ? `<span role="alert">${esc(agendaError)}</span>` : ""}</div>` : ""}<div class="ops-filters">${filter("kind", "Event type", Object.entries(kinds))}${filter(
         "staff",
         "Staff / consultant",
         staff.map((v) => [v, v]),
@@ -573,7 +574,7 @@ const MDHOps = (() => {
             : queueFilter === "History"
               ? events.filter((e) => e.history)
               : open;
-    return `<section class="panel ops-queue"><h2>Operational follow-up queue</h2><p class="muted">Explicit dates only. Edit the source booking to complete, cancel or snooze a task. No reminder delivery is scheduled.</p><div class="toolbar">${["Open", "Overdue", "Unscheduled", "History", "All"].map((v) => `<button type="button" class="btnx ${queueFilter === v ? "" : "secondary"}" aria-pressed="${queueFilter === v}" data-ops-queue="${v}">${v}</button>`).join("")}</div><p class="ops-queue-count" role="status">${list.length} matching tasks · ${open.filter((e) => e.overdue).length} overdue</p><div class="ops-events">${list.map(eventHtml).join("") || empty}</div><h3>Pending confirmations</h3><p class="muted">Status-based only; no inferred deadline.</p><div class="ops-events">${
+    return `<section class="panel ops-queue"><h2>Operational follow-up queue</h2><p class="muted">Explicit dates only. Edit the source booking to complete, cancel or snooze a task. No reminder delivery is scheduled.</p><div class="toolbar">${["Open", "Overdue", "Unscheduled", "History", "All"].map((v) => `<button type="button" class="btnx ${queueFilter === v ? "" : "secondary"}" aria-pressed="${queueFilter === v}" data-ops-queue="${v}">${v}</button>`).join("")}</div><p class="ops-queue-count" role="status">${display.count(list.length, "matching task")} · ${open.filter((e) => e.overdue).length} overdue</p><div class="ops-events">${list.map(eventHtml).join("") || empty}</div><h3>Pending confirmations</h3><p class="muted">Status-based only; no inferred deadline.</p><div class="ops-events">${
       records
         .filter((r) => pending(r) && matchesStaff(text(r.consultant), "", staff))
         .map(

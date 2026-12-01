@@ -266,3 +266,5 @@
     color: #111 !important;
   }
 }
+
+.doc-draft { max-width: none; margin-inline: 0; }

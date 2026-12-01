@@ -64,7 +64,7 @@ const inr = new Intl.NumberFormat("en-IN", {
 });
 function today() {
   const parts = Object.fromEntries(
-    dateParts.formatToParts().map((part) => [part.type, part.value]),
+    dateParts.formatToParts(new Date()).map((part) => [part.type, part.value]),
   );
   return parts.year + "-" + parts.month + "-" + parts.day;
 }
@@ -417,9 +417,9 @@ $("view").addEventListener("click", (event) => {
   const button = event.target.closest("[data-booking-id]");
   if (button) edit(button.dataset.bookingId);
 });
-function bookingButton(record, label) {
+function bookingButton(record, label, primary = false) {
   return (
-    '<button type="button" class="btnx secondary" data-booking-id="' +
+    '<button type="button" class="btnx' + (primary ? '' : ' secondary') + '" data-booking-id="' +
     esc(record.id) +
     '">' +
     esc(label) +
@@ -450,7 +450,8 @@ function nav() {
   $("nav").innerHTML = pages
     .map((page, index) => {
       const active = page === current;
-      return `<button class="${active ? "active" : ""}" ${active ? 'aria-current="page"' : ""} onclick="go(pages[${index}])"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${navIconPaths[index]}"/></svg><span>${page}</span></button>`;
+      const divider = ["Customers", "Vehicles", "Reports", "Staff & Permissions"].includes(page) ? " nav-divider" : "";
+      return `<button class="${active ? "active" : ""}${divider}" ${active ? 'aria-current="page"' : ""} onclick="go(pages[${index}])"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${navIconPaths[index]}"/></svg><span>${page}</span></button>`;
     })
     .join("");
 }
@@ -523,8 +524,8 @@ function table(rows = records) {
   </tr>`,
       )
       .join("") ||
-    `<tr><td colspan="${headings.length}">No matching bookings</td></tr>`;
-  return `<div class="scroll" tabindex="0" role="region" aria-label="Booking table"><table class="booking-table"><thead><tr>${headings.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${content}</tbody></table></div>`;
+    `<tr><td colspan="${headings.length}">No matching bookings. ${current === "Bookings" ? MDHCRM.clearButton("Reset booking filters") : ""}</td></tr>`;
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Booking table"><table class="booking-table"><thead><tr>${headings.map((label) => `<th scope="col" class="${["Total", "Net paid", "Balance"].includes(label) ? "table-money" : ""}">${label}</th>`).join("")}</tr></thead><tbody>${content}</tbody></table></div>`;
 }
 function accountSummary(rows) {
   if (current !== "Payments & Accounts") return "";
@@ -666,7 +667,7 @@ function render() {
     const selected = followups ? followupFilters : {};
     const initialRows = followups ? visibleBookings() : subset();
     h =
-      title(current, "Search and manage demo booking records.") +
+      title(current, {"Bookings":"Find and manage bookings.", "Follow-ups":"Review due tasks and pending confirmations.", "Payments & Accounts":"Review balances and record receipts, expenses and supplier payments."}[current]) +
       `<div class="toolbar ${followups ? "ops-followup-filters" : ""}"><input id="search" aria-label="Search bookings" placeholder="Name, reference, phone or date" value="${esc(selected.query || "")}" oninput="filter()"><span class="select-control"><select id="status" aria-label="Status filter" onchange="filter()"><option value="">All statuses</option>${[...statuses, "Draft"].map((s) => `<option ${s === selected.status ? "selected" : ""}>${s}</option>`).join("")}</select></span><span class="select-control"><select id="type" aria-label="Type filter" onchange="filter()"><option value="">All types</option>${types.map((s) => `<option ${s === selected.type ? "selected" : ""}>${s}</option>`).join("")}</select></span>${followups ? MDHOps.staffControl(records, selected.staff) : ""}<button class="btnx secondary" onclick="exportCSV()">Export CSV</button>${current === "Bookings" ? MDHCRM.clearButton() : ""}</div>` +
       (followups
         ? `<div id="ops-followup-results">${MDHOps.queue(
@@ -700,11 +701,11 @@ function render() {
       title("Reports", "All-booking overview (unfiltered) and separate filtered finance reports") +
       `<div class="tiles"><div class="tile">Booking value<strong>${money(total)}</strong></div><div class="tile">Recorded net paid<strong>${money(paid)}</strong></div><div class="tile">Outstanding<strong>${money(outstanding)}</strong></div></div><button class="btnx" onclick="exportCSV()">Export booking report</button>` + MDHFinance.reportPanel(records);
   } else if (["Document Centre", "Message Templates", "Staff & Permissions"].includes(current)) {
-    h = title(current, "Local preview only — no issue, send or authorization") + MDHDocuments.render(current, records);
+    h = title(current, "Local preview only") + MDHDocuments.render(current, records);
   } else if (current === "Settings") {
     h =
       title("Settings", "Prototype configuration") +
-      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings, including synthetic financial entries. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="resetDemo()">Reset sample data</button></div>` + MDHDocuments.render(current, records);
+      `<div class="panel"><p>Currency: INR · Timezone: Asia/Kolkata</p><p id="booking-reset-help">Reset restores the sample bookings and removes changes to those bookings, including synthetic financial entries. The hotel catalogue and rates are kept. The transport, package, activity and sightseeing catalogues are also kept.</p><button class="btnx secondary" aria-describedby="booking-reset-help" onclick="openResetDialog()">Reset sample data</button><dialog id="booking-reset-dialog" aria-labelledby="reset-title" aria-describedby="booking-reset-help" onclose="if(this.returnValue === 'reset') resetDemo()"><form method="dialog"><h2 id="reset-title">Reset sample bookings?</h2><p>Edits and recorded finance entries will be removed. Catalogue data is kept.</p><div class="toolbar"><button class="btnx secondary" value="cancel" autofocus>Keep changes</button><button class="btnx" value="reset">Reset bookings</button></div></form></dialog></div>` + MDHDocuments.render(current, records);
   } else {
     h =
       title(current, "Module layout preview") +
@@ -825,8 +826,13 @@ function exportCSV() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function openResetDialog() {
+  const dialog = $("booking-reset-dialog");
+  dialog.returnValue = "";
+  dialog.showModal();
+}
 async function resetDemo() {
-  if (confirm("Reset all demo changes?") && (await persist(() => seed, true))) {
+  if (await persist(() => seed, true)) {
     render();
     focusHeading();
     toast("Sample data restored");
@@ -839,7 +845,8 @@ function select(k, label, opts, v) {
   return `<label>${label}<span class="select-control"><select name="${k}">${opts.map((o) => `<option value="${esc(o)}" ${o === v ? "selected" : ""}>${o ? esc(o) : "Select source"}</option>`).join("")}</select></span></label>`;
 }
 function section(t, body, id = "") {
-  return `<details open ${id ? 'id="' + id + '"' : ""}><summary>${t}</summary><div class="fields">${body}</div></details>`;
+  const sectionId = id || "booking-section-" + t.slice(0, 2);
+  return `<details open id="${sectionId}"><summary>${t.slice(5)}</summary><div class="fields">${body}</div></details>`;
 }
 function edit(id) {
   if (!canLeave()) return;
@@ -863,7 +870,7 @@ function edit(id) {
       id ? "Edit " + r.reference : "New booking",
       r.status === "Draft" ? "Draft booking" : "Local demo booking",
     ) +
-    `<form id="booking" class="panel" novalidate><p id="form-feedback" class="form-feedback" role="alert" tabindex="-1" hidden></p>${section("01 · Customer information", f("name", "Customer name", "text", "required") + f("phone", "Mobile", "tel", "required") + f("whatsapp", "WhatsApp", "tel") + f("email", "Email", "email") + f("country", "Country") + select("source", "Booking source", ["", "WhatsApp", "Website", "Phone", "Instagram", "TripAdvisor", "Walk-in", "Referral", "Other"], r.source) + f("consultant", "Consultant"))}${section("02 · Booking type and passengers", select("type", "Booking type", types, r.type) + f("adults", "Adults", "number", 'min="1" required') + f("kids", "Kids", "number", 'min="0" required') + f("ages", "Child ages (comma separated)"))}${serviceOptions()}${section("03 · Travel details", f("start", "Pickup / travel date", "date") + f("end", "Drop / end date", "date") + f("pickup", "Pickup location") + f("drop", "Drop location") + f("route", "Route notes"), "travel")}${section("04 · Cab and transport", select("vehicle", "Vehicle category", ["Unallocated", "Sedan", "Ertiga", "Innova", "Innova Crysta", "Tempo Traveller"], r.vehicle) + f("driver", "Driver") + f("km", "KM allowance", "number", 'min="0"') + f("cabCharge", "Cab charge (₹)", "number", 'min="0" max="9999999999.99" step="0.01"'), "cab")}${section("05 · Hotel and accommodation", f("hotel", "Hotel / property") + f("checkin", "Check-in", "date") + f("checkout", "Check-out", "date") + f("rooms", "Rooms", "number", 'min="1"') + f("meal", "Meal plan"), "hotel")}${section("06 · Activities", f("activity", "Activity / experience") + f("activitydate", "Event date and time", "datetime-local"), "activity")}${section("07 · Itinerary", `<label>Day-wise plan<textarea name="itinerary" rows="4">${esc(r.itinerary)}</textarea></label><label class="check-option"><input type="checkbox" name="itineraryPending" ${r.itineraryPending ? "checked" : ""}> Itinerary pending</label>`, "itinerary")}${section("08 · Pricing and payments", select("mode", "Pricing mode", ["Package", "Itemized"], r.mode) + f("total", "Customer booking amount (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + f("paid", "Demo net paid (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + '<div>Balance / credit<h2 id="balance"></h2></div>')}${section("09 · Status and follow-up", select("status", "Status", r.status === "Draft" ? ["Draft", ...statuses] : statuses, r.status) + f("follow", "Next follow-up", "date") + select("followState", "Follow-up state", ["Pending", "Completed", "Snoozed", "Cancelled"], r.followState || "Pending") + f("followSnooze", "Follow-up snooze until", "date") + f("paymentDue", "Explicit payment due date", "date") + f("reason", "Cancellation / lost reason") + f("cancellationDate", "Cancellation date", "date"))}${section("10 · Reminders and communication", f("reminder", "Reminder date", "date") + select("reminderState", "Reminder state", ["Pending", "Completed", "Snoozed", "Cancelled"], r.reminderState || "Pending") + f("reminderSnooze", "Reminder snooze until", "date") + "<p>Live WhatsApp and email are disabled in this prototype.</p>")}${section("11 · Notes", `<label>Customer requests<textarea name="notes">${esc(r.notes)}</textarea></label><label>Internal notes<textarea name="internal">${esc(r.internal)}</textarea></label>`)}<div class="toolbar"><button class="btnx" type="submit">Save booking</button><button class="btnx secondary" type="button" id="save-draft">Save draft</button><button class="btnx secondary" type="button" onclick="MDHCRM.finishEdit()">Cancel</button></div></form>`;
+    `<form id="booking" class="panel" novalidate><nav class="booking-section-nav" aria-label="Booking sections"></nav><p id="form-feedback" class="form-feedback" role="alert" tabindex="-1" hidden></p>${section("01 · Customer information", f("name", "Customer name", "text", "required") + f("phone", "Mobile", "tel", "required") + f("whatsapp", "WhatsApp", "tel") + f("email", "Email", "email") + f("country", "Country") + select("source", "Booking source", ["", "WhatsApp", "Website", "Phone", "Instagram", "TripAdvisor", "Walk-in", "Referral", "Other"], r.source) + f("consultant", "Consultant"))}${section("02 · Booking type and passengers", select("type", "Booking type", types, r.type) + f("adults", "Adults", "number", 'min="1" required') + f("kids", "Children", "number", 'min="0" required') + f("ages", "Child ages (comma separated)"))}${serviceOptions()}${section("03 · Travel details", f("start", "Pickup / travel date", "date") + f("end", "Drop / end date", "date") + f("pickup", "Pickup location") + f("drop", "Drop location") + f("route", "Route notes"), "travel")}${section("04 · Cab and transport", select("vehicle", "Vehicle category", ["Unallocated", "Sedan", "Ertiga", "Innova", "Innova Crysta", "Tempo Traveller"], r.vehicle) + f("driver", "Driver") + f("km", "Allowed km", "number", 'min="0"') + f("cabCharge", "Cab charge (₹)", "number", 'min="0" max="9999999999.99" step="0.01"'), "cab")}${section("05 · Hotel and accommodation", f("hotel", "Hotel / property") + f("checkin", "Check-in", "date") + f("checkout", "Check-out", "date") + f("rooms", "Rooms", "number", 'min="1"') + f("meal", "Meal plan"), "hotel")}${section("06 · Activities", f("activity", "Activity / experience") + f("activitydate", "Event date and time", "datetime-local"), "activity")}${section("07 · Itinerary", `<label>Day-wise plan<textarea name="itinerary" rows="4">${esc(r.itinerary)}</textarea></label><label class="check-option"><input type="checkbox" name="itineraryPending" ${r.itineraryPending ? "checked" : ""}> Itinerary pending</label>`, "itinerary")}${section("08 · Pricing and payments", select("mode", "Pricing mode", ["Package", "Itemized"], r.mode) + f("total", "Customer booking amount (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + f("paid", "Net paid (₹)", "number", 'min="0" max="9999999999.99" step="0.01" required') + '<div>Balance / credit<h2 id="balance"></h2></div>')}${section("09 · Status and follow-up", select("status", "Status", r.status === "Draft" ? ["Draft", ...statuses] : statuses, r.status) + f("follow", "Next follow-up", "date") + select("followState", "Follow-up state", ["Pending", "Completed", "Snoozed", "Cancelled"], r.followState || "Pending") + f("followSnooze", "Follow-up snooze until", "date") + f("paymentDue", "Explicit payment due date", "date") + f("reason", "Cancellation / lost reason") + f("cancellationDate", "Cancellation date", "date"))}${section("10 · Reminders and communication", f("reminder", "Reminder date", "date") + select("reminderState", "Reminder state", ["Pending", "Completed", "Snoozed", "Cancelled"], r.reminderState || "Pending") + f("reminderSnooze", "Reminder snooze until", "date") + "<p>Live WhatsApp and email are disabled in this prototype.</p>")}${section("11 · Notes", `<label>Customer requests<textarea name="notes">${esc(r.notes)}</textarea></label><label>Internal notes<textarea name="internal">${esc(r.internal)}</textarea></label>`)}<div class="toolbar booking-actions"><span class="booking-change-state" role="status" hidden>Unsaved changes</span><button class="btnx" type="submit">Save booking</button><button class="btnx secondary" type="button" id="save-draft">Save draft</button><button class="btnx secondary" type="button" onclick="MDHCRM.finishEdit()">Cancel</button></div></form>`;
   if (r.finance) {
     const paidInput = $("booking").elements.paid;
     paidInput.readOnly = true;
@@ -1021,6 +1028,74 @@ function serviceNotice(message) {
   $("booking-type-note").textContent = message;
   $("booking-type-note").hidden = !message;
 }
+function markBookingDirty() {
+  dirty = true;
+  const indicator = $("booking")?.querySelector(".booking-change-state");
+  if (indicator) indicator.hidden = false;
+}
+function focusBookingField(control) {
+  if (!control) return;
+  for (let node = control.parentElement; node; node = node.parentElement) {
+    if (node.matches("details")) node.open = true;
+  }
+  control.focus({ preventScroll: true });
+  control.scrollIntoView({ block: "center", behavior: "instant" });
+}
+function setupBookingNavigation(form) {
+  const nav = form.querySelector(".booking-section-nav");
+  const actions = form.querySelector(".booking-actions");
+  const sections = [...form.querySelectorAll(":scope > details")];
+  const jump = (id) => {
+    const section = $(id);
+    if (!section || section.hidden) return;
+    section.open = true;
+    focusBookingField(section.querySelector("summary"));
+  };
+  form.addEventListener("focusin", (event) => {
+    const target = event.target;
+    if (nav.contains(target) || actions.contains(target)) return;
+    const field = target.getBoundingClientRect();
+    const upper = Math.max(nav.getBoundingClientRect().bottom, document.querySelector("header").getBoundingClientRect().bottom);
+    const lower = actions.getBoundingClientRect().top;
+    if (field.top < upper || field.bottom > lower)
+      target.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  const refresh = () => {
+    const visible = sections.filter((section) => !section.hidden);
+    const entries = visible.map((section) => [section.id, section.firstElementChild.textContent]);
+    nav.innerHTML =
+      '<div class="booking-section-links">' +
+      entries.map(([id, label]) => `<button type="button" data-booking-jump="${id}">${esc(label)}</button>`).join("") +
+      '</div><label class="booking-section-picker">Jump to section <span class="select-control"><select><option value="">Choose a section</option>' +
+      entries.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("") +
+      '</select></span></label>';
+  };
+  refresh();
+  form.addEventListener("change", (event) => {
+    if (event.target === form.elements.type || event.target.dataset.service) refresh();
+  });
+  nav.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-booking-jump]");
+    if (button) jump(button.dataset.bookingJump);
+  });
+  nav.addEventListener("change", (event) => {
+    const id = event.target.value;
+    event.target.value = "";
+    jump(id);
+  });
+  // Disconnect when the editor is replaced so later pages retain no listener.
+  const sizes = new ResizeObserver(() => {
+    form.style.setProperty("--booking-nav-height", nav.offsetHeight + "px");
+    form.style.setProperty("--booking-actions-height", actions.offsetHeight + "px");
+  });
+  [nav, actions].forEach((element) => sizes.observe(element));
+  const view = new MutationObserver(() => {
+    if (form.isConnected) return;
+    sizes.disconnect();
+    view.disconnect();
+  });
+  view.observe($("view"), { childList: true });
+}
 function bindEditor(record, id) {
   const form = $("booking");
   const type = form.elements.type;
@@ -1064,7 +1139,7 @@ function bindEditor(record, id) {
     }
   });
   form.addEventListener("input", (event) => {
-    dirty = true;
+    markBookingDirty();
     clearFieldError(event.target);
     if (["total", "paid"].includes(event.target.name)) calc(form);
   });
@@ -1073,6 +1148,7 @@ function bindEditor(record, id) {
     save(form, id, false);
   });
   $("save-draft").addEventListener("click", () => save(form, id, true));
+  setupBookingNavigation(form);
   calc(form);
 }
 function calc(form) {
@@ -1148,7 +1224,7 @@ function validation(form, record) {
     const section = field.closest("details");
     if (section) section.open = true;
   }
-  form.querySelector('[aria-invalid="true"]').focus();
+  focusBookingField(form.querySelector('[aria-invalid="true"]'));
   return false;
 }
 function newDemoId() {
@@ -1193,7 +1269,7 @@ async function save(form, id, draft) {
         );
         const control = form.elements[missing];
         control.closest("details").open = true;
-        control.focus();
+        focusBookingField(control);
         return;
       }
     }
@@ -1201,7 +1277,7 @@ async function save(form, id, draft) {
       feedback("Enter a valid explicit payment due date.");
       const control = form.elements.paymentDue;
       control.closest("details").open = true;
-      control.focus();
+      focusBookingField(control);
       return;
     }
   }
@@ -1220,7 +1296,7 @@ async function save(form, id, draft) {
     const section = invalidNumber.closest("details");
     if (section && !section.hidden) section.open = true;
     feedback("Correct the invalid number before saving.");
-    (section?.hidden ? $("form-feedback") : invalidNumber).focus();
+    focusBookingField(section?.hidden ? $("form-feedback") : invalidNumber);
     return;
   }
   record.id = id || newDemoId();
@@ -1257,7 +1333,7 @@ async function save(form, id, draft) {
       throw error;
     }
     if (current.finance && record.paid !== MDHFinance.project(current) / 100) {
-      const error = new Error("Recorded paid is ledger-managed. Use Payments & Accounts.");
+      const error = new Error("The amount paid is managed by the ledger. Use Payments & Accounts.");
       error.name = "RecordConflict";
       throw error;
     }

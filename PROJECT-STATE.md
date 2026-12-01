@@ -1,3 +1,3 @@
-# Phase 01F-D closure
+# Phase 01G
 
-Phase 01F-D closed locally after accepted independent QA. Master Phase 01G QA awaits approval. LAN remains deferred. Localhost is http://127.0.0.1:8180/prototype/. Agent Relay ownership is NONE.
+MDH_PHASE01G_CORRECTIONS_READY. Uncommitted frontend on e87cd0e89ec94e0684ab36cdf7f97e28765e6c26. 315 logic/math and 171 final browser checks passed. Source archives verified. LAN deferred. Agent Relay owner NONE.

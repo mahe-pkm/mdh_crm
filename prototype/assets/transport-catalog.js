@@ -380,7 +380,7 @@ const MDHTransport = (() => {
             o.row.end,
         );
       else if (!windowOf(o.row))
-        out.push(resource + " has an unchecked window · " + o.ref);
+        out.push("Incomplete assignment window for " + resource + " · " + o.ref);
     }
     return [...new Set(out)].sort();
   }
@@ -464,7 +464,7 @@ const MDHTransport = (() => {
     return true;
   }
   function allocationMarkup() {
-    return '<div class="transport-assignment"><p class="muted">Local assignment checks only · no live availability or manager authorization. Adjacent windows do not overlap; no turnaround buffer is configured.</p><p data-transport-warning role="status"></p><button type="button" class="btnx secondary" data-transport-book="warning">Record conflict decision (demo)</button><p data-transport-cost role="status"></p><button type="button" class="btnx secondary" data-transport-book="cost">Record private estimate</button><p data-transport-result role="status"></p><details class="transport-estimate-history" hidden><summary>Private estimate history</summary><ol data-transport-history></ol></details></div>';
+    return '<div class="transport-assignment"><p class="muted">Local assignment checks only · no live availability or manager authorisation. Adjacent windows do not overlap; no turnaround buffer is configured.</p><p data-transport-warning role="status"></p><button type="button" class="btnx secondary" data-transport-book="warning">Record conflict decision (demo)</button><p data-transport-cost role="status"></p><button type="button" class="btnx secondary" data-transport-book="cost">Record private estimate</button><p data-transport-result role="status"></p><details class="transport-estimate-history" hidden><summary>Private estimate history</summary><ol data-transport-history></ol></details></div>';
   }
   const rupees = new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -577,7 +577,7 @@ const MDHTransport = (() => {
     const cards = results
       .map(
         (x) =>
-          `<article class="advanced-row"><h3>${html(x.name)}</h3><p>${html(x.status)} · ${html(kind === "vehicles" ? x.registration + " · " + x.category + " · " + x.capacity + " passenger seats" : x.mobile || "No demo mobile")}</p>${kind === "drivers" ? licenceMarkup(x.expiry, businessDate) : ""}<p class="muted">${assignments.filter((o) => identity(o.row, kind) === x.id).length} saved non-cancelled assignment record(s) · not live availability</p><div class="toolbar"><button type="button" class="btnx secondary" data-transport-edit="${html(x.id)}" ${x.status === "archived" || problem || editId ? "disabled" : ""}>Edit</button><button type="button" class="btnx secondary" data-transport-toggle="${html(x.id)}" ${problem || editId ? "disabled" : ""}>${x.status === "archived" ? "Restore as inactive" : "Archive"}</button></div>${assignments
+          `<article class="advanced-row"><h3>${html(x.name)}</h3><p>${MDHPresentation.badge(x.status, html)} · ${html(kind === "vehicles" ? x.registration + " · " + x.category + " · " + x.capacity + " passenger seats" : x.mobile || "No demo mobile")}</p>${kind === "drivers" ? licenceMarkup(x.expiry, businessDate) : ""}<p class="muted">${assignments.filter((o) => identity(o.row, kind) === x.id).length} saved non-cancelled assignment record(s) · not live availability</p><div class="toolbar"><button type="button" class="btnx secondary" data-transport-edit="${html(x.id)}" ${x.status === "archived" || problem || editId ? "disabled" : ""}>Edit</button><button type="button" class="btnx secondary" data-transport-toggle="${html(x.id)}" ${problem || editId ? "disabled" : ""}>${x.status === "archived" ? "Restore as inactive" : "Archive"}</button></div>${assignments
             .filter((o) => identity(o.row, kind) === x.id)
             .map(
               (o) =>
@@ -586,7 +586,7 @@ const MDHTransport = (() => {
             .join("")}</article>`,
       )
       .join("");
-    return `<section class="panel transport-module"><p class="muted">Fictional staff-only demonstration; no live availability, tariffs or access control.</p><p role="alert" data-transport-error>${html(problem)}</p><div class="fields"><label>Search ${kind}<input data-transport-search ${editId ? "disabled" : ""} value="${html(query)}"></label><label>Status<span class="select-control"><select data-transport-filter ${editId ? "disabled" : ""}>${opt([["", "All"], ...directoryStatuses[kind].map((x) => [x, x[0].toUpperCase() + x.slice(1)])], filter)}</select></span></label></div><p>${results.length} of ${list.length} records</p><button class="btnx" type="button" data-transport-add ${problem || editId ? "disabled" : ""}>+ Add ${kind === "vehicles" ? "vehicle" : "driver"}</button><div class="transport-cards">${cards || "<p>No matching records.</p>"}</div><div data-transport-editor ${editId ? "" : "hidden"}><h2>${item ? "Edit" : "New"} ${kind === "vehicles" ? "vehicle" : "driver"}</h2><form id="transport-master-form"><div class="fields">${fields.map(field).join("")}</div><label class="check-option"><input type="checkbox" name="synthetic" required> I confirm all entered values are fictional.</label><div class="toolbar"><button type="submit" class="btnx">Save demo record</button><button type="button" class="btnx secondary" data-transport-cancel>Cancel</button></div></form></div></section>`;
+    return `<section class="panel transport-module"><div class="catalogue-heading"><h2>${kind === "vehicles" ? "Vehicle catalogue" : "Driver directory"}</h2><button class="btnx" type="button" data-transport-add ${problem || editId ? "disabled" : ""}>+ Add ${kind === "vehicles" ? "vehicle" : "driver"}</button></div><p class="muted">Fictional staff-only demonstration; no live availability, tariffs or access control.</p><p role="alert" data-transport-error>${html(problem)}</p><div class="fields"><label>Search ${kind}<input data-transport-search ${editId ? "disabled" : ""} value="${html(query)}"></label><label>Status<span class="select-control"><select data-transport-filter ${editId ? "disabled" : ""}>${opt([["", "All"], ...directoryStatuses[kind].map((x) => [x, x[0].toUpperCase() + x.slice(1)])], filter)}</select></span></label></div><p>${results.length} of ${list.length} records</p><div class="transport-cards">${cards || "<p>No matching records.</p>"}</div><div data-transport-editor ${editId ? "" : "hidden"}><h2>${item ? "Edit" : "New"} ${kind === "vehicles" ? "vehicle" : "driver"}</h2><form id="transport-master-form"><div class="fields">${fields.map(field).join("")}</div><label class="check-option"><input type="checkbox" name="synthetic" required> I confirm all entered values are fictional.</label><div class="toolbar"><button type="submit" class="btnx">Save demo record</button><button type="button" class="btnx secondary" data-transport-cancel>Cancel</button></div></form></div></section>`;
   }
   function bind() {
     const view = document.getElementById("view");

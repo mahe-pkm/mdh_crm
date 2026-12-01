@@ -184,8 +184,8 @@ def storage_and_archived_template(page):
     before = page.evaluate("(key)=>localStorage.getItem(key)", KEY)
     page.once("dialog",lambda dialog: dialog.accept())
     qa.nav(page,"Settings")
-    page.once("dialog",lambda dialog: dialog.accept())
     qa.button(page,"Reset sample data").click()
+    page.get_by_role("button",name="Reset bookings",exact=True).click()
     expect(page.locator("#toast")).to_contain_text("Sample data restored")
     assert page.evaluate("(key)=>localStorage.getItem(key)", KEY) == before
     page.evaluate("(key)=>localStorage.setItem(key,'{bad JSON')", KEY)

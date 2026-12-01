@@ -113,7 +113,7 @@ check("archived driver", () => {
   assert.match(T.issues(leg(), d, [])[0], /not active/);
 });
 check("unchecked other window", () =>
-  assert.match(T.issues(leg(), db, other(leg({ end: "" })))[0], /unchecked/),
+  assert.match(T.issues(leg(), db, other(leg({ end: "" })))[0], /Incomplete assignment window/),
 );
 check("current booking rows", () =>
   assert.equal(T.candidates([], undefined, [leg(), leg()]).length, 2),
